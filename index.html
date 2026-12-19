@@ -57,6 +57,13 @@ body.ro .pastbar{display:flex!important}body.member .adm{display:none}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute)}.tag.hv{background:var(--c4);color:var(--a4)}
 .lr.paused{opacity:.55}
 .tedit{cursor:pointer;border-radius:8px}.tedit:hover b,small.tedit:hover{text-decoration:underline;text-underline-offset:3px}body.ro .tedit{pointer-events:none}
+.gbtn.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.cmpsel{min-height:42px;border-radius:999px;font-size:14px;font-weight:600;padding:0 12px;max-width:260px}
+.cmpleg{margin:-4px 0 14px;font-size:13px;color:var(--mute)}
+.rp{color:var(--ac)!important;font-weight:800}.hv2{color:var(--a2)!important;font-weight:800}
+.prev{display:block;font-size:11.5px;font-weight:600;opacity:.6;margin-top:3px;line-height:1.3;background:none!important;padding:0!important;border-radius:0!important}
+.gc li.rp{text-decoration:underline wavy;text-underline-offset:3px}
+table.cmpt{width:100%;border-collapse:collapse;font-size:13px}.cmpt th,.cmpt td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.cmpt thead th{border:0;color:var(--mute);font-size:12px;font-weight:600}.cmpt tbody th{white-space:nowrap;font-weight:700}.cmpt em{display:block;font-style:normal;font-size:11px}.cmpt td .tag{display:inline-block;margin:0 3px 3px 0}.cmpt tr.f0{background:color-mix(in srgb,var(--ac) 8%,transparent)}.cmpt tr.f1{background:color-mix(in srgb,var(--c2) 60%,transparent)}
 .card2{border:1px solid var(--line);border-radius:20px;padding:18px}.card2 h3{font-size:17px;margin-bottom:6px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:14px}.seg button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 #st{margin:22px 0 0;color:var(--mute);font-size:12px}
@@ -476,7 +483,10 @@ const pastBar=()=>`<div class="pastbar">${ico('cal',18)}<span>${PASTE?`Riwayat p
 const THEMES=[['auto','Otomatis','auto'],['light','Terang','sun'],['dark','Gelap','moon']];
 const themeIcon=()=>(THEMES.find(t=>t[0]===LS.get('pj-theme','auto'))||THEMES[0])[2];
 const themeLabel=()=>(THEMES.find(t=>t[0]===LS.get('pj-theme','auto'))||THEMES[0])[1];
-const tools=()=>`<div class="tools"><button class="pbtn" data-act="gen">Acak</button><button class="gbtn" data-act="savehist">Simpan riwayat</button><button class="gbtn" data-act="unlockall">Buka kunci</button></div>`;
+let CMP=false,CMPID='';
+function cmpEntry(s){if(!CMP||!s)return null;if(CMPID){const e=s.hist.find(x=>x.id===CMPID);if(e)return e}return weekly(s).filter(e=>e.week<S.week)[0]||null}
+const tools=()=>{const s=sch();return`<div class="tools"><button class="gbtn ${CMP?'on':''}" data-act="cmp" aria-pressed="${CMP}">Bandingkan</button>${CMP&&s?`<select data-f="cmpid" aria-label="Bandingkan dengan" class="cmpsel"><option value="">Minggu sebelumnya</option>${histSorted(s).map(e=>`<option value="${e.id}" ${CMPID===e.id?'selected':''}>${h(fmtW(e.at))} · minggu ${h(fmtW(e.week))}</option>`).join('')}</select>`:''}<button class="pbtn" data-act="gen">Acak</button><button class="gbtn" data-act="savehist">Simpan riwayat</button><button class="gbtn" data-act="unlockall">Buka kunci</button></div>`};
+const cmpLegend=(pe,kind)=>CMP?`<p class="cmpleg">${pe?`Dibandingkan dengan riwayat <b>${h(fmtW(pe.at))}</b> (minggu ${h(fmtW(pe.week))}) · <span class="rp">merah</span> = ${kind==='grp'?'grup sama':'tugas sama'}${kind==='grp'?'':' · <span class="hv2">kuning</span> = berat lagi'}`:'Belum ada riwayat sebelumnya untuk dibandingkan.'}</p>`:'';
 const warnBox=s=>s.warn.length?`<div class="warn">${s.warn.map(w=>`<div class="${w.bad?'bad':''}">${h(w.t)}</div>`).join('')}</div>`:'';
 const cta=(stats,lists)=>`<div class="cta">${deco}<h3>Bagikan ke <span class="pill">grup</span> dalam satu gambar</h3><p>Ekspor jadwal ini jadi PNG HD yang rapi, siap dikirim ke grup WhatsApp.</p><div class="stat">${stats.map(([n,l])=>`<span><b>${n}</b>${h(l)}</span>`).join('')}</div>${(lists||[]).filter(l=>l[1].length).map(([lab,arr,bad])=>`<div class="who2"><span class="${bad?'bad':''}">${h(lab)}</span>${arr.map(n=>`<i>${h(n)}</i>`).join('')}</div>`).join('')}<button data-act="export">Ekspor PNG</button></div>`;
 let PANELS={},curPanel=null,subOpen=false;
@@ -493,6 +503,17 @@ function showPanel(){
 
 function vDay(s){
   const days=ord(s.days),Tk=s.tasks.filter(t=>t.on),M=members(s);
+  const pe=cmpEntry(s),pg=pe?pe.grid||{}:{},prevT={};
+  if(pe)for(const k in pg){const[dd,tid]=k.slice(1).split('_'),t=s.tasks.find(x=>x.id===tid);if(!t)continue;for(const id of pg[k])(prevT[id]=prevT[id]||[]).push({t,d:+dd})}
+  const isRep=(id,t)=>(prevT[id]||[]).some(x=>gk(x.t)===gk(t)),isHv=(id,t)=>t.heavy&&(prevT[id]||[]).some(x=>x.t.heavy);
+  const nmH=(ids,t)=>(ids||[]).map(id=>{const n=pName(id);if(!n)return'';const r=pe&&isRep(id,t),v=pe&&!r&&isHv(id,t);return r||v?`<span class="${r?'rp':'hv2'}">${h(n)}</span>`:h(n)}).filter(Boolean).join(', ');
+  const prevL=k=>pe?`<small class="prev">Sebelumnya: ${h(names(pg[k]).join(', ')||'—')}</small>`:'';
+  const tlabel=(x,multi)=>`<span class="tag ${x.t.heavy?'hv':''}">${multi?DS[x.d]+' · ':''}${h(x.t.name)}</span>`;
+  const cmpTable=()=>{const multi=days.length>1,cur={};for(const d of days)for(const t of Tk)for(const id of s.grid[K(d,t.id)]||[])(cur[id]=cur[id]||[]).push({t,d});
+    const P=M.filter(p=>days.some(d=>!(s.off[p.id]||[]).includes(d)));
+    const fl=p=>(cur[p.id]||[]).some(x=>isRep(p.id,x.t))?0:(cur[p.id]||[]).some(x=>isHv(p.id,x.t))?1:!(cur[p.id]||[]).length?2:3;
+    const L=P.slice().sort((a,b)=>fl(a)-fl(b)||a.name.localeCompare(b.name));
+    return`<div class="scroll"><table class="cmpt"><thead><tr><th>Nama</th><th>Sebelumnya</th><th>Sekarang</th></tr></thead><tbody>${L.map(p=>{const f=fl(p);return`<tr class="f${f}"><th>${h(p.name)}${f===0?'<em class="rp">sama</em>':f===1?'<em class="hv2">berat lagi</em>':''}</th><td>${(prevT[p.id]||[]).map(x=>tlabel(x,multi)).join(' ')||'<span class="empty">—</span>'}</td><td>${(cur[p.id]||[]).map(x=>tlabel(x,multi)).join(' ')||'<span class="empty">belum dapat</span>'}</td></tr>`}).join('')}</tbody></table></div>`};
   const cnt={};let filled=0,slots=0;
   for(const d of days)for(const t of Tk){const g=s.grid[K(d,t.id)]||[];if(!t.opt||g.length){slots+=t.opt?g.length:Math.max(t.min,g.length)}filled+=g.length;for(const p of g)cnt[p]=(cnt[p]||0)+1}
   const present=M.filter(p=>days.some(d=>!(s.off[p.id]||[]).includes(d))).length;
@@ -514,13 +535,13 @@ function vDay(s){
   else if(days.length===1){const d=days[0];
     main=`<div class="duo"><div class="box"><div class="lh"><span>No</span><span>Pekerjaan</span><span>Petugas</span><span></span></div>${Tk.map((t,i)=>{const k=K(d,t.id),L=s.locks[k],nn=names(s.grid[k]);
       const pz=pauseInfo(s,t);
-      return`<div class="lr ${t.opt?'opt':''} ${L?'lk':''} ${pz?'paused':''}"><span class="no">${i+1}</span><div class="tedit" data-act="taskedit" data-id="${t.id}" title="Atur pekerjaan ini"><b>${h(t.name)}</b>${t.desc?`<small>${h(t.desc)}</small>`:''}<span class="tags"><span class="tag ${t.heavy?'hv':''}">${t.heavy?'Berat':'Ringan'}</span>${t.grp?`<span class="tag">${h(t.grp)}</span>`:''}${t.freq>1?'<span class="tag">2 minggu sekali</span>':''}${pz?`<span class="tag">jeda, terakhir ${h(fmtW(pz.last))}</span>`:''}</span></div><button class="nmb who" style="background:var(--c${i%6})" data-act="cell" data-k="${k}">${nn.length?h(nn.join(', ')):`<i>${pz?'jeda minggu ini':t.opt?'opsional':'kosong'}</i>`}</button>${lockBtn(k,L)}</div>`}).join('')}</div><div class="stack2">${cta(stats)}<div class="box rkbox"><h2>Rekap beban</h2>${rekap()}</div></div></div>`}
+      return`<div class="lr ${t.opt?'opt':''} ${L?'lk':''} ${pz?'paused':''}"><span class="no">${i+1}</span><div class="tedit" data-act="taskedit" data-id="${t.id}" title="Atur pekerjaan ini"><b>${h(t.name)}</b>${t.desc?`<small>${h(t.desc)}</small>`:''}<span class="tags"><span class="tag ${t.heavy?'hv':''}">${t.heavy?'Berat':'Ringan'}</span>${t.grp?`<span class="tag">${h(t.grp)}</span>`:''}${t.freq>1?'<span class="tag">2 minggu sekali</span>':''}${pz?`<span class="tag">jeda, terakhir ${h(fmtW(pz.last))}</span>`:''}</span></div><button class="nmb who" style="background:var(--c${i%6})" data-act="cell" data-k="${k}">${nn.length?nmH(s.grid[k],t):`<i>${pz?'jeda minggu ini':t.opt?'opsional':'kosong'}</i>`}${prevL(k)}</button>${lockBtn(k,L)}</div>`}).join('')}</div><div class="stack2">${cta(stats)}<div class="box rkbox"><h2>${CMP?'Perbandingan':'Rekap beban'}</h2>${CMP?(pe?cmpTable():'<p class="empty">Belum ada riwayat sebelumnya.</p>'):rekap()}</div></div></div>`}
   else{
-    const dayCards=days.map((d,i)=>`<div class="dc" style="background:var(--c${i%6})"><header><h3>${DF[d]}</h3><span style="color:var(--a${i%6})">${dl(d)}</span></header>${Tk.map(t=>{const k=K(d,t.id),L=s.locks[k],nn=names(s.grid[k]);return`<div class="as ${L?'lk':''}"><small class="tedit" data-act="taskedit" data-id="${t.id}" title="Atur pekerjaan ini">${h(t.name)}</small><button class="nmb" data-act="cell" data-k="${k}">${nn.length?h(nn.join(', ')):'<i>kosong</i>'}</button>${lockBtn(k,L)}</div>`}).join('')}</div>`).join('');
+    const dayCards=days.map((d,i)=>`<div class="dc" style="background:var(--c${i%6})"><header><h3>${DF[d]}</h3><span style="color:var(--a${i%6})">${dl(d)}</span></header>${Tk.map(t=>{const k=K(d,t.id),L=s.locks[k],nn=names(s.grid[k]);return`<div class="as ${L?'lk':''}"><small class="tedit" data-act="taskedit" data-id="${t.id}" title="Atur pekerjaan ini">${h(t.name)}</small><button class="nmb" data-act="cell" data-k="${k}">${nn.length?nmH(s.grid[k],t):'<i>kosong</i>'}${prevL(k)}</button>${lockBtn(k,L)}</div>`}).join('')}</div>`).join('');
     const tail=s.tail&&s.tail.text?`<div class="tailc">${deco}<span>${h(s.tail.label)}</span><h3>${h(s.tail.text)}</h3></div>`:'';
-    main=`<div class="days">${dayCards}${tail}</div>${warnBox(s)}<div class="duo"><div class="box"><h2>Rekap beban</h2>${rekap()}</div>${cta(stats)}</div>`;
+    main=`<div class="days">${dayCards}${tail}</div>${warnBox(s)}<div class="duo"><div class="box"><h2>${CMP?'Perbandingan':'Rekap beban'}</h2>${CMP?(pe?cmpTable():'<p class="empty">Belum ada riwayat sebelumnya.</p>'):rekap()}</div>${cta(stats)}</div>`;
   }
-  return topBar(s.name,rangeLabel(s)+(s.sub?' · '+s.sub:''))+panelBar('day')+`<div class="sec"><h2>Jadwal</h2>${tools()}</div>`+main+(days.length===1?warnBox(s):'')+`
+  return topBar(s.name,rangeLabel(s)+(s.sub?' · '+s.sub:''))+panelBar('day')+`<div class="sec"><h2>Jadwal</h2>${tools()}</div>`+cmpLegend(pe,'day')+main+(days.length===1?warnBox(s):'')+`
   <div class="sets">
   ${det('att','Kehadiran minggu ini',`<p class="hint">Ketuk hari untuk menandai tidak bisa. Ketuk nama untuk absen seminggu penuh.</p>
     ${M.length?M.map(p=>{const off=s.off[p.id]||[];const allOff=days.length&&days.every(d=>off.includes(d));return`<div class="row"><button class="nm" style="text-align:left;${allOff?'text-decoration:line-through;color:var(--mute)':''}" data-act="pall" data-p="${p.id}">${h(p.name)}</button>${days.length>1?`<div class="pills">${days.map(d=>`<button class="pl x ${off.includes(d)?'off':''}" data-act="pill" data-p="${p.id}" data-d="${d}">${DS[d]}</button>`).join('')}</div>`:`<button class="pl x ${allOff?'off':''}" data-act="pall" data-p="${p.id}">${allOff?'Absen':'Hadir'}</button>`}</div>`}).join(''):`<p class="empty">Belum ada peserta.</p>`}`)}
@@ -622,11 +643,12 @@ const prevWeek=()=>TODAY;
 function vGrp(s){
   const rp=s.parts.find(p=>p.id===s.rot.part);
   const gIdx=gid=>rp?rp.groups.findIndex(g=>g.id===gid):-1;
-  const partsHtml=s.parts.map((p,pi)=>{const r=s.pres[p.id]||{};return`<div class="sec"><h2>${h(p.name)}</h2>${pi===0?tools():''}</div>${p.ex.length?`<p class="hint">Tidak ikut: ${h(names(p.ex).join(', '))}</p>`:''}<div class="gwrap">${p.groups.map((g,i)=>{const L=s.plock[g.id],nn=names(r[g.id]);return`<div style="position:relative" class="${L?'lk':''}"><button class="gc" style="background:var(--c${i%6})" data-act="gcell" data-p="${p.id}" data-k="${g.id}"><h3>${h(g.name)}</h3><span class="ct" style="color:var(--a${i%6})">${nn.length}/${g.size} orang</span><ul>${nn.length?nn.map(n=>`<li>${h(n)}</li>`).join(''):'<li style="opacity:.45">kosong</li>'}</ul><span class="ed">Ketuk untuk ubah anggota</span></button>${lockBtn(g.id,L,'glock')}</div>`}).join('')}</div>`}).join('');
+  const pe=cmpEntry(s);
+  const partsHtml=s.parts.map((p,pi)=>{const r=s.pres[p.id]||{},pr=pe&&pe.pres?pe.pres[p.id]||{}:null;return`<div class="sec"><h2>${h(p.name)}</h2>${pi===0?tools():''}</div>${p.ex.length?`<p class="hint">Tidak ikut: ${h(names(p.ex).join(', '))}</p>`:''}<div class="gwrap">${p.groups.map((g,i)=>{const L=s.plock[g.id],nn=names(r[g.id]);return`<div style="position:relative" class="${L?'lk':''}"><button class="gc" style="background:var(--c${i%6})" data-act="gcell" data-p="${p.id}" data-k="${g.id}"><h3>${h(g.name)}</h3><span class="ct" style="color:var(--a${i%6})">${nn.length}/${g.size} orang</span><ul>${nn.length?(r[g.id]||[]).filter(pName).map(id=>`<li class="${pr&&(pr[g.id]||[]).includes(id)?'rp':''}">${h(pName(id))}</li>`).join(''):'<li style="opacity:.45">kosong</li>'}</ul>${pr?`<small class="prev" style="margin-top:8px">Sebelumnya: ${h(names(pr[g.id]).join(', ')||'—')}</small>`:''}<span class="ed">Ketuk untuk ubah anggota</span></button>${lockBtn(g.id,L,'glock')}</div>`}).join('')}</div>`}).join('');
   const stats=[[members(s).length,'penghuni'],[s.parts.reduce((a,p)=>a+p.groups.length,0),'grup'],[s.rot.tasks.length,'tugas harian']];
   const lists=s.parts.map(p=>{const inG=new Set(Object.values(s.pres[p.id]||{}).flat());return['Belum masuk '+p.name.toLowerCase(),members(s).filter(m=>!p.ex.includes(m.id)&&!inG.has(m.id)).map(m=>m.name),true]});
-  const rot=s.rot.tasks.length&&s.rot.blocks.length?`<div class="box"><h2>Rotasi harian</h2><div class="scroll"><table class="rt"><thead><tr><th>Hari</th>${s.rot.tasks.map(t=>`<th>${h(t.name)}</th>`).join('')}</tr></thead><tbody>${s.rot.blocks.map(b=>`<tr><th>${h(b.label)}</th>${s.rot.tasks.map(t=>{if(b.fixed.length)return`<td><span class="chipd">${h(names(b.fixed).join(' & '))}</span></td>`;const gid=s.rres[t.id]?.[b.id],i=gIdx(gid);return`<td><select data-f="rsel" data-t="${t.id}" data-b="${b.id}" aria-label="${h(t.name)} ${h(b.label)}" style="background:${i>=0?`var(--c${i%6})`:'var(--soft)'}"><option value="">—</option>${(rp?rp.groups:[]).map(g=>`<option value="${g.id}" ${gid===g.id?'selected':''}>${h(g.name)}</option>`).join('')}</select></td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`:'<div class="box"><p class="empty">Belum ada rotasi. Atur di Pengaturan.</p></div>';
-  return topBar(s.name,rangeLabel(s))+panelBar('grp')+(s.parts.length?'':`<div class="sec"><h2>Pembagian</h2>${tools()}</div>`)+partsHtml+warnBox(s)+`<div class="duo">${rot}${cta(stats,lists)}</div>
+  const rot=s.rot.tasks.length&&s.rot.blocks.length?`<div class="box"><h2>Rotasi harian</h2><div class="scroll"><table class="rt"><thead><tr><th>Hari</th>${s.rot.tasks.map(t=>`<th>${h(t.name)}</th>`).join('')}</tr></thead><tbody>${s.rot.blocks.map(b=>`<tr><th>${h(b.label)}</th>${s.rot.tasks.map(t=>{if(b.fixed.length)return`<td><span class="chipd">${h(names(b.fixed).join(' & '))}</span></td>`;const gid=s.rres[t.id]?.[b.id],i=gIdx(gid);return`<td><select data-f="rsel" data-t="${t.id}" data-b="${b.id}" aria-label="${h(t.name)} ${h(b.label)}" style="background:${i>=0?`var(--c${i%6})`:'var(--soft)'}"><option value="">—</option>${(rp?rp.groups:[]).map(g=>`<option value="${g.id}" ${gid===g.id?'selected':''}>${h(g.name)}</option>`).join('')}</select>${pe?(()=>{const pg2=pe.rres?.[t.id]?.[b.id],g2=rp&&rp.groups.find(x=>x.id===pg2);return`<small class="prev ${pg2&&pg2===gid?'rp':''}">Sebelumnya: ${h(g2?g2.name:'—')}</small>`})():''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`:'<div class="box"><p class="empty">Belum ada rotasi. Atur di Pengaturan.</p></div>';
+  return topBar(s.name,rangeLabel(s))+panelBar('grp')+cmpLegend(pe,'grp')+(s.parts.length?'':`<div class="sec"><h2>Pembagian</h2>${tools()}</div>`)+partsHtml+warnBox(s)+`<div class="duo">${rot}${cta(stats,lists)}</div>
   <div class="sets">
   ${det('parts','Pembagian dan anggota',`<p class="hint">Tiap pembagian mengacak peserta ke grup sesuai ukurannya. Tombol Anggota untuk mengisi grup secara manual.</p>
     ${s.parts.map(p=>`<div class="part"><div class="ln"><input type="text" class="grow" value="${h(p.name)}" data-f="pname2" data-p="${p.id}" aria-label="Nama pembagian"><button class="gbtn sm" data-act="pex" data-p="${p.id}">Tidak ikut${p.ex.length?` (${p.ex.length})`:''}</button><button class="gbtn sm del" data-act="delpart" data-p="${p.id}">Hapus</button></div>
@@ -896,6 +918,7 @@ document.addEventListener('click',e=>{
     case'sharepng':sharePng();return;
     case'copypng':copyPng(b);return;
     case'savenow':saveNow(false);return;
+    case'cmp':CMP=!CMP;break;
     case'theavy':{const t=task();t.heavy=!t.heavy;save();break}
     case'today':VIEW=TODAY;break;
     case'restoreview':if(PASTE){if(s.kind==='grp'){s.pres=clone(PASTE.pres||{});s.rres=clone(PASTE.rres||{})}else s.grid=clone(PASTE.grid||{});s.warn=[];VIEW=TODAY;save();st('Riwayat dipakai lagi. Tekan Simpan untuk menyimpan.')}break;
@@ -979,6 +1002,7 @@ document.addEventListener('change',e=>{
   const part=s&&s.parts?s.parts.find(p=>p.id===D.p):null;
   const grp=part?part.groups.find(g=>g.id===D.g):null;
   switch(f){
+    case'cmpid':CMPID=el.value;render();return;
     case'view':VIEW=el.value||TODAY;curPanel=null;subOpen=false;closeSheet();render();return;
     case'ton':t.on=el.checked;break;
     case'topt':t.opt=el.checked;break;
