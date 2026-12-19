@@ -1,0 +1,9 @@
+{
+  "name": "Penjadwal Piket",
+  "short_name": "Piket",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#e6f0fb",
+  "theme_color": "#1d1d1f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

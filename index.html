@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penjadwal piket</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23818cf8%22/%3E%3Cstop offset=%221%22 stop-color=%22%233730a3%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M44 10 30 34%22 stroke=%22%23fff%22 stroke-width=%225.5%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M22 30h16l6 22H14z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M22 52l2-10M30 52v-10M38 52l-2-10%22 stroke=%22%233730a3%22 stroke-width=%222.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="Alat penjadwal piket kantor yang mengacak pembagian tugas dengan aturan: piket sore harian, kerja bakti Sabtu dengan daftar pekerjaan bernomor, serta pembagian kamar mandi dan kelompok rumah tangga mes dengan rotasi hari. Tampilannya seperti dashboard: sidebar gelap, panel putih, kartu pastel per hari, dan tombol ekspor gambar PNG HD untuk dibagikan ke grup chat.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d1d1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6f0fb,#0a0f15);--frame:light-dark(#1d1d1f,#000);--panel:light-dark(#fff,#141920);--ink:light-dark(#17171a,#eef1f5);--mute:light-dark(#8b909a,#8f98a5);--line:light-dark(#eef0f3,#232a33);--soft:light-dark(#f4f6f9,#1b2129);--btn:light-dark(#cfe3fb,#24405f);--ac:#ff5a7a;
+--c0:light-dark(#e6ddf6,#2a2540);--c1:light-dark(#d8efdc,#1d3326);--c2:light-dark(#f7efc8,#3a3320);--c3:light-dark(#dbe9fb,#1d2c40);--c4:light-dark(#fbe0e4,#3c2329);--c5:light-dark(#dff2f0,#1b3533);
+--a0:light-dark(#7a5bc4,#b9a3f0);--a1:light-dark(#3c9a5f,#7fd39c);--a2:light-dark(#a8831a,#e3c35f);--a3:light-dark(#3f74c9,#8fb6f2);--a4:light-dark(#c4566a,#f19aaa);--a5:light-dark(#2a8f86,#7fd6cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:16px}
+:focus-visible{outline:2px solid var(--a3);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:none;margin:12px;min-height:calc(100vh - 24px);min-height:calc(100dvh - 24px);display:grid;grid-template-columns:92px minmax(0,1fr);background:var(--frame);border-radius:36px;padding:12px;box-shadow:0 30px 60px -30px rgb(30 60 110/.35)}
+.side{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;position:sticky;top:12px;align-self:start;height:calc(100vh - 48px);height:calc(100dvh - 48px)}
+.logo{width:58px;height:58px;border-radius:18px;background:#f7efc8;color:#1d1d1f;display:grid;place-items:center;margin-bottom:22px}
+.side nav{display:flex;flex-direction:column;gap:4px;width:100%}
+.nv{position:relative;display:grid;justify-items:center;gap:3px;padding:10px 4px;color:#8d8f94;font-size:11px;line-height:1.2;text-align:center;border-radius:14px;min-height:56px}
+.nv.on{color:#fff}.nv.on::before{content:"";position:absolute;left:-12px;top:12px;bottom:12px;width:3px;border-radius:3px;background:#fff}
+.nv:hover{color:#fff}
+.panel{background:var(--panel);border-radius:26px;padding:28px 30px 34px;min-height:70vh}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);margin:0;border-radius:0;padding:8px;min-height:100dvh}.side{position:static;height:auto;flex-direction:row;padding:4px 6px 10px;overflow-x:auto}.logo{width:44px;height:44px;margin:0 8px 0 0;flex:none;border-radius:14px}.side nav{flex-direction:row}.nv{min-width:76px;flex:none}.nv.on::before{left:16px;right:16px;top:auto;bottom:0;width:auto;height:3px}.panel{padding:20px 16px 28px;border-radius:22px}}
+.top{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;margin-bottom:26px}
+.top h1{font-size:clamp(28px,4vw,38px)}
+.top .sub{margin:6px 0 0;color:var(--mute);font-size:14px;font-weight:500}
+.acts{display:flex;gap:8px;align-items:center}
+.wk{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:999px;padding:0 6px 0 14px;color:var(--mute);font-size:13px;font-weight:600;min-height:44px}
+.wk input{border:0;background:transparent;padding:8px 6px;font-weight:600;color:var(--ink)}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.savebtn{min-height:44px;padding:0 18px;border-radius:999px;background:var(--soft);color:var(--mute);font-weight:700;font-size:14px;position:relative}
+.savebtn.dirty{background:var(--ink);color:var(--panel)}.savebtn.dirty::after{content:"";position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.nv.theme{margin-top:auto}
+@media(max-width:760px){.nv.theme{margin-top:0}.acts{flex-wrap:wrap}}
+.side nav{flex:1}
+.login{max-width:380px;margin:8vh auto 0;text-align:left}.login .logo{margin:0 0 22px}.login h1{font-size:34px}.login .sub{color:var(--mute);margin:6px 0 24px}.login input{width:100%}
+body.ro [data-act=gen],body.ro [data-act=savehist],body.ro [data-act=unlockall],body.ro #savebtn,body.ro .pbar,body.ro .lock,body.ro [data-act=addsched],body.ro .nv[data-id=people]{display:none!important}
+body.ro .nmb,body.ro .gc,body.ro .rt select{pointer-events:none}
+.pastbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--c2);border-radius:16px;padding:10px 14px;margin:-6px 0 18px;font-size:14px}.pastbar span{flex:1 1 220px}
+body.ro .pastbar{display:flex!important}body.member .adm{display:none}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute)}.tag.hv{background:var(--c4);color:var(--a4)}
+.lr.paused{opacity:.55}
+.tedit{cursor:pointer;border-radius:8px}.tedit:hover b,small.tedit:hover{text-decoration:underline;text-underline-offset:3px}body.ro .tedit{pointer-events:none}
+.card2{border:1px solid var(--line);border-radius:20px;padding:18px}.card2 h3{font-size:17px;margin-bottom:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:14px}.seg button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#st{margin:22px 0 0;color:var(--mute);font-size:12px}
+</style>
+<style>
+.sec{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.sec h2{font-size:22px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.pbtn{min-height:42px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--panel);font-weight:700}
+.gbtn{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:14px}
+.gbtn.del{color:var(--ac)}
+.sm{min-height:36px;padding:0 12px;font-size:13px}
+.days{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.dc{border-radius:22px;padding:18px 16px 12px}
+.dc header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.dc h3{font-size:20px}.dc header span{font-size:13px;font-weight:700}
+.as{position:relative;padding:8px 0;border-top:1px solid rgb(0 0 0/.06)}
+.as:first-of-type{border-top:0}
+.as small{display:block;font-size:12px;opacity:.6;line-height:1.3;padding-right:28px}
+.nmb{display:block;width:100%;text-align:left;font-weight:700;font-size:16px;padding:2px 28px 0 0;min-height:30px}
+.nmb i{font-style:normal;opacity:.45;font-weight:600}
+.lock{position:absolute;right:-4px;top:6px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;opacity:.35}
+.lk>.lock,.lk .lock{opacity:1;color:var(--ac)}
+.tailc{background:var(--frame);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden;min-height:180px;display:flex;flex-direction:column}
+.tailc span{color:#a3a6ad;font-size:13px;font-weight:600}.tailc h3{font-size:26px;margin-top:auto;position:relative}
+.deco{position:absolute;right:-30px;bottom:-30px;opacity:.5;pointer-events:none}
+.warn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.warn div{padding:7px 12px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:500;color:var(--mute)}
+.warn .bad{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.duo{display:grid;gap:18px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);margin-top:22px;align-items:start}
+@media(max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}}
+.box h2{font-size:22px;margin-bottom:12px}
+.cta{background:var(--frame);color:#fff;border-radius:26px;padding:26px 24px;position:relative;overflow:hidden;min-height:250px}
+.cta h3{font-size:26px;line-height:1.3;font-weight:700;position:relative}
+.cta .pill{display:inline-block;border:2px solid #fff;border-radius:12px;padding:0 10px;transform:rotate(-4deg);font-style:italic}
+.cta p{color:#c4c7cd;font-size:14px;margin:12px 0 0;max-width:30ch;position:relative}
+.cta .stat{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 18px;font-size:13px;color:#c4c7cd;position:relative}
+.cta .stat b{color:#fff;font-size:18px;display:block}
+.who2{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-6px 0 14px;font-size:13px}.who2 span{color:#a3a6ad;margin-right:2px}.who2 span.bad{color:#ffb3c1}.who2 i{font-style:normal;font-weight:700;background:rgb(255 255 255/.12);border-radius:999px;padding:3px 10px}
+.cta button{background:var(--btn);color:#0f2742;font-weight:700;min-height:46px;padding:0 24px;border-radius:999px;position:relative;box-shadow:0 6px 0 -2px rgb(255 255 255/.15)}
+:root[data-theme=dark] .cta button{color:#eaf3ff}
+.lh{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,.75fr) 34px;gap:12px;color:var(--mute);font-size:12px;font-weight:600;padding:0 0 8px}
+.lr{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,.75fr) 34px;gap:12px;align-items:center;padding:10px 0;position:relative}
+.no{width:46px;height:46px;border-radius:14px;background:var(--frame);color:#fff;display:grid;place-items:center;font-weight:700}
+.lr.opt .no{background:var(--soft);color:var(--mute)}
+.lr b{display:block;font-size:15px;line-height:1.3}.lr small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}
+.lr .nmb{border-radius:12px;padding:8px 12px;font-size:14px;min-height:40px}
+.lr .lock{position:static}
+@media(max-width:600px){.lh{display:none}.lr{grid-template-columns:46px minmax(0,1fr) 30px;grid-template-areas:"n t l" "n p l"}.lr .no{grid-area:n;align-self:start}.lr>div:nth-child(2){grid-area:t}.lr .who{grid-area:p}.lr .lock{grid-area:l;align-self:start}}
+.rk{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.rk div{display:grid;grid-template-columns:minmax(0,1fr) 40px 16px;gap:8px;align-items:center;font-size:13px;font-weight:600;padding:5px 8px;border-radius:10px}.rk div.zero{background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac)}.rk div.dbl{background:var(--c2)}.rk em{font-style:normal;font-size:11px;font-weight:700;margin-left:6px;color:var(--ac)}.rk .dbl em{color:var(--a2)}.tz{color:var(--ac)}.td{color:var(--a2)}.stack2{display:grid;gap:18px;align-content:start}.rkbox{border:1px solid var(--line);border-radius:22px;padding:18px}.rkbox .rk{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.rk i{display:block;height:8px;border-radius:8px;background:var(--c3)}
+.gwrap>div{display:flex}.gc{border-radius:22px;padding:16px;position:relative;text-align:left;width:100%;display:flex;flex-direction:column;justify-content:flex-start;min-height:150px}.gc .ed{margin-top:auto!important;padding-top:12px}
+.gc h3{font-size:18px;padding-right:30px}.gc .ct{font-size:12px;font-weight:700;margin:2px 0 10px;display:block}
+.gc ul{list-style:none;margin:0;padding:0;font-weight:700;font-size:15px;display:grid;gap:3px}
+.gc .ed{display:block;margin-top:12px;font-size:12px;font-weight:600;opacity:.6}
+.gc .lock{right:10px;top:12px}
+.gwrap{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));margin-bottom:24px}
+table.rt{width:100%;border-collapse:collapse}
+.rt th,.rt td{text-align:left;padding:10px 6px;border-top:1px solid var(--line);font-size:14px}
+.rt thead th{border:0;color:var(--mute);font-size:12px;font-weight:600}
+.rt tbody th{font-weight:600;color:var(--mute);white-space:nowrap}
+.rt select{border:0;border-radius:999px;font-weight:700;font-size:14px;padding:8px 12px;min-height:40px;width:100%}
+.chipd{display:inline-block;border-radius:999px;padding:8px 14px;background:var(--frame);color:#fff;font-weight:700;font-size:14px}
+</style>
+<style>
+.sh2{font-size:22px;margin:34px 0 14px}
+.sets{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start}
+details.set{border:1px solid var(--line);border-radius:20px;padding:0 18px}
+details.set summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:56px;font-weight:700}
+details.set summary::-webkit-details-marker{display:none}
+details.set summary::after{content:"+";font-size:20px;color:var(--mute)}details.set[open] summary::after{content:"–"}
+details.set>div{padding:0 0 16px}
+.hint{margin:-2px 0 12px;color:var(--mute);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .nm{flex:1 1 130px;font-weight:600}.row .grow{flex:1 1 150px}
+.pills{display:flex;flex-wrap:wrap;gap:4px}
+.pl{min-width:42px;min-height:34px;padding:0 10px;border-radius:999px;background:var(--ink);color:var(--panel);font-size:12.5px;font-weight:600}
+.pl.off{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.pl.x.off{text-decoration:line-through}
+.tk{display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px 8px;padding:12px 0;border-top:1px solid var(--line)}
+.tk:first-child{border-top:0}
+.tk .n{color:var(--mute);padding-top:9px;text-align:right;font-size:13px;font-weight:600}
+.ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ln input[type=text]{flex:1 1 170px}
+.tk input[type=number]{width:58px}
+.chk{display:flex;gap:8px;align-items:center;min-height:36px;font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--ink)}
+.fld{display:grid;gap:4px;margin-bottom:12px;font-size:13px;color:var(--mute);font-weight:600}
+.fld>*:not(span){color:var(--ink);font-weight:400}
+.hist{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.empty{color:var(--mute);font-size:14px}
+.part{padding:12px 0;border-top:1px solid var(--line)}.part:first-child{border-top:0;padding-top:0}
+#sheet{position:fixed;inset:0;background:rgb(10 15 25/.55);display:none;align-items:end;justify-content:center;z-index:9}
+#sheet.open{display:flex}
+#sheet>div{background:var(--panel);width:min(600px,100%);max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px}
+@media(min-width:700px){#sheet{align-items:center}#sheet>div{border-radius:24px}}
+#sheet h2{font-size:20px;margin-bottom:10px}
+#sheet.wide>div{width:min(760px,100%);padding:0 0 18px}
+.phead{position:sticky;top:0;z-index:1;background:var(--panel);display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+.ptabs{display:flex;gap:4px;overflow-x:auto}.ptabs button{min-height:40px;padding:0 14px;border-radius:999px;font-weight:600;font-size:14px;color:var(--mute);white-space:nowrap}.ptabs button.on{background:var(--ink);color:var(--panel)}
+.pbody{padding:14px 20px 0}
+.pbar{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 22px}
+.pchip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px 0 12px;border-radius:999px;background:var(--soft);font-weight:600;font-size:14px}
+.pchip:hover{background:var(--line)}
+#sheet textarea{width:100%;min-height:220px;font-size:13px;font-family:ui-monospace,monospace}
+#sheet .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:2px 10px;margin-bottom:6px}
+.prev{width:100%;border-radius:16px;display:block;background:var(--soft)}
+</style>
+<div class="app"><aside class="side"><div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M3 9h18M8 2v4M16 2v4M8.5 15l2.5 2.5 4.5-5"/></svg></div><nav id="nav"></nav></aside>
+<section class="panel"><div id="main"></div><p id="st"></p></section></div>
+<div id="sheet"><div id="sh"></div></div>
+<script>
+
+{
+const DF=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],DS=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K=(d,t)=>'c'+d+'_'+t;
+const ord=a=>[1,2,3,4,5,6,0].filter(d=>a.includes(d));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clone=x=>JSON.parse(JSON.stringify(x));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function thisMonday(){const t=new Date();const w=t.getDay();const off=w===6?2:w===0?1:1-w;t.setDate(t.getDate()+off);return ymd(t)}
+const TODAY=ymd(new Date());let VIEW=TODAY,VIEWOBJ=null,PASTE=null;
+function weekFor(s,dateStr){const d=pd(dateStr),w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);const ds=s&&s.days?s.days:[0,1,2,3,4,5,6];const last=Math.max(...ds.map(x=>(x+6)%7));if(w>last)d.setDate(d.getDate()+7);return ymd(d)}
+const daysBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const weekly=s=>{const m={};for(const e of s.hist){const k=e.week;if(!m[k]||m[k].at<e.at)m[k]=e}return Object.values(m).sort((a,b)=>a.week<b.week?1:-1)};
+const histSorted=s=>s.hist.slice().sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0);
+const histAt=(s,date)=>histSorted(s).find(e=>e.at<=date)||null;
+const autoHeavy=n=>/kamar mandi|kloset|dapur|garasi|taman|gorden|halaman/i.test(n);
+function autoGrp(n){n=String(n||'').toLowerCase().trim();if(/kamar mandi/.test(n))return'kamar mandi';if(/tralis/.test(n))return'tralis';if(/cermin|kaca/.test(n))return'cermin dan kaca';if(/^(menyapu|sapu)\b/.test(n)&&!/sawang/.test(n))return'menyapu';if(/^(mengepel|pel)\b/.test(n))return'mengepel';return''}
+const gk=t=>t&&t.grp?'g:'+String(t.grp).toLowerCase().trim():t?t.id:'';
+const autoFreq=n=>/gorden|kursi|kulkas|lemari|action figure/i.test(n)?2:1;
+function pauseInfo(s,t){if(!t.freq||t.freq<2)return null;const ws=weekly(s).filter(e=>e.week<S.week);for(const e of ws){const done=Object.keys(e.grid||{}).some(k=>k.split('_')[1]===t.id&&(e.grid[k]||[]).length);if(done){return daysBetween(e.week,S.week)<7*t.freq?{last:e.week}:null}}return null}
+const dateOf=(d,wk)=>{const m=pd(wk||S.week);m.setDate(m.getDate()+(d===0?6:d-1));return m};
+const dl=(d,wk)=>{const x=dateOf(d,wk);return x.getDate()+'/'+(x.getMonth()+1)};
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const fmtW=w=>{const d=pd(w);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+
+/* ---------- data awal ---------- */
+function T(name,min,max,desc,opt){return{id:uid(),name,min,max,desc:desc||'',opt:!!opt,on:true,ex:[],heavy:autoHeavy(name),freq:1,grp:''}}
+function dayS(name,days,tasks,opts,extra){return Object.assign({id:uid(),kind:'day',name,sub:'',tail:null,days,members:[],tasks,opts:Object.assign({maxPerDay:1,maxPerWeek:0,fillAll:false,norep:true},opts),off:{},grid:{},locks:{},hist:[],warn:[]},extra)}
+function grpS(name){return{id:uid(),kind:'grp',name,sub:'',members:[],parts:[],rot:{part:'',blocks:[],tasks:[]},pres:{},plock:{},rres:{},hist:[],warn:[]}}
+function seed(){
+  const people=[];
+  const piket=dayS('Piket sore',[1,2,3,4,5],[T('Sapu Lt 1 + buang sampah A & dapur',1,1),T('Pel Lt 1',1,1),T('Sapu Lt 2 & tangga + buang sampah B',1,1),T('Pel Lt 2',1,1)],{maxPerWeek:1},{tail:{label:'Sabtu',text:'Kerja bakti'}});
+  const mandi='Menguras, mengosek kamar mandi dan kloset menggunakan wipol, vixal, dan harpic';
+  const kb=dayS('Kerja bakti',[6],[
+    T('Menyapu lantai 1',1,1,'Menyapu lantai 1 serta membuang sampah di lantai 1'),
+    T('Menyapu lantai 2',1,1,'Menyapu lantai 2, menyapu tangga, serta membuang sampah di lantai 2'),
+    T('Mengepel lantai 1',1,1,'Mengepel lantai 1'),
+    T('Mengepel lantai 2',1,1,'Mengepel lantai 2 dan tangga'),
+    T('Membersihkan kamar mandi A',1,1,'Menguras, mengosek kamar mandi dan kloset menggunakan wipol, vixal, harpic & wastafel'),
+    T('Membersihkan kamar mandi Ruang TV',1,1,mandi),
+    T('Membersihkan kamar mandi C',1,1,mandi),
+    T('Membersihkan kamar mandi D',1,1,mandi),
+    T('Mengelap cermin dan kaca lantai 1',1,1,'Mengelap cermin dan kaca jendela menggunakan cling dan alat cermin lantai 1'),
+    T('Mengelap cermin dan kaca lantai 2',1,1,'Mengelap cermin dan kaca jendela menggunakan cling dan alat cermin lantai 2'),
+    T('Membersihkan dapur',3,3,'Mengelap lemari dapur, membersihkan wastafel, rak piring dan kompor'),
+    T('Mencuci lap dan keset',1,1,'Mencuci lap dan keset, mengganti keset kamar mandi'),
+    T('Membersihkan garasi dan taman',2,2,'Menyapu area garasi dan memotong rumput liar'),
+    T('Sapu sawang',1,1,'Menyapu sawang menggunakan sapu sawang dari lantai 1–2'),
+    T('Membersihkan meja',1,1,'Mengelap semua meja (kerja, makan, atas) menggunakan pledge dan lap'),
+    T('Membersihkan halaman belakang',1,1,'Menyapu sampah dan merapikan barang-barang di halaman belakang termasuk tangga',1),
+    T('Membersihkan kulkas dan dispenser',1,1,'Membersihkan dan merapikan isi kulkas dan mengelap dispenser',1),
+    T('Mencuci kursi kerja',1,1,'Mencuci roda pada kursi, membersihkan debu pada kursi, dan mengelap sisi kursi',1),
+    T('Mengelap tralis tangga dan jendela Lt 1',1,1,'Mengelap dan membersihkan tralis tangga dan jendela menggunakan pledge dan kanebo'),
+    T('Mengelap tralis balkon dan jendela Lt 2',1,1,'Mengelap dan membersihkan tralis balkon dan jendela menggunakan pledge dan kanebo'),
+    T('Membersihkan lemari dan action figure',1,1,'Membersihkan lemari action figure dengan kanebo dan pledge',1),
+    T('Membersihkan gorden',1,1,'Membersihkan gorden abu-abu lantai 1 dan 2',1)
+  ],{maxPerWeek:1,fillAll:true},{sub:'Pukul 15.30 – selesai'});
+  const rt=grpS('Rumah tangga mes');
+  const G=(n,size)=>({id:uid(),name:n,size});
+  const km={id:uid(),name:'Pembagian kamar mandi',groups:[G('KM C',3),G('KM B',3),G('KM D',3),G('KM A',2)],ex:[]};
+  const kel={id:uid(),name:'Kelompok',groups:[G('Kelompok 1',3),G('Kelompok 2',3),G('Kelompok 3',3)],ex:[]};
+  rt.parts=[km,kel];
+  const B=(l,f)=>({id:uid(),label:l,fixed:f||[]});
+  rt.rot={part:kel.id,blocks:[B('Senin – Selasa'),B('Rabu – Kamis'),B('Jumat – Sabtu'),B('Minggu')],tasks:[{id:uid(),name:'Masak nasi dan urus katering'},{id:uid(),name:'Sapu pagi dan urus Milkita'}]};
+  return{v:2,org:'',week:thisMonday(),people,scheds:[piket,kb,rt]};
+}
+function norm(s){
+  if(!s||s.v!==2||!Array.isArray(s.people)||!Array.isArray(s.scheds))return seed();
+  s.week=s.week||thisMonday();s.org=s.org??'';
+  for(const x of s.scheds){x.members=x.members||[];x.hist=x.hist||[];x.warn=x.warn||[];
+    if(x.kind==='grp'){x.parts=x.parts||[];x.rot=x.rot||{part:'',blocks:[],tasks:[]};x.pres=x.pres||{};x.plock=x.plock||{};x.rres=x.rres||{};for(const p of x.parts)p.ex=p.ex||[];for(const b of x.rot.blocks)b.fixed=b.fixed||[]}
+    else{x.kind='day';x.off=x.off||{};x.grid=x.grid||{};x.locks=x.locks||{};x.opts=Object.assign({maxPerDay:1,maxPerWeek:0,fillAll:false,norep:true},x.opts);for(const t of x.tasks){t.ex=t.ex||[];t.desc=t.desc||'';if(t.heavy===undefined)t.heavy=autoHeavy(t.name);if(!t.freq)t.freq=x.days.length===1?autoFreq(t.name):1;if(t.grp===undefined)t.grp=x.days.length===1?autoGrp(t.name):''}}
+    for(const e of x.hist){e.at=e.at||e.week;e.week=e.week||weekFor(x,e.at)}}
+  return s
+}
+
+let S;try{S=norm(JSON.parse(localStorage.getItem('penjadwal')))}catch(e){S=seed()}
+let cur=S.scheds[0]?.id||'people',db=null;
+const st=t=>{document.getElementById('st').textContent=t};
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const IN_ART=!!(window.claude&&window.claude.use);
+let META=LS.get('penjadwal-meta',{dirty:false,base:''}),CONF=LS.get('pj-conf',{url:''}),SESS=LS.get('pj-sess',{}),USERS=null,saving=false;
+try{const q=new URLSearchParams(location.search),api=q.get('api');if(api&&/^https:\/\/script\.google\.com\//.test(api)){if(api!==CONF.url){CONF={url:api};LS.set('pj-conf',CONF);SESS={}; LS.set('pj-sess',SESS)}history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+const remoteOn=()=>!IN_ART&&!!CONF.url;
+const needLogin=()=>remoteOn()&&!SESS.token;
+const isRO=()=>remoteOn()&&SESS.role!=='admin';
+async function api(action,payload){
+  const r=await fetch(CONF.url,{method:'POST',body:JSON.stringify(Object.assign({action,token:SESS.token},payload||{}))});
+  const j=await r.json();
+  if(j.auth){logoutLocal();st(j.error||'Silakan masuk lagi');render()}
+  return j;
+}
+function logoutLocal(){SESS={};LS.set('pj-sess',SESS);USERS=null;try{localStorage.removeItem('penjadwal');localStorage.removeItem('penjadwal-meta')}catch(e){}S=seed();META={dirty:false,base:''};cur=S.scheds[0].id;curPanel=null;subOpen=false;document.getElementById('sheet').classList.remove('open','wide')}
+function save(){LS.set('penjadwal',S);META.dirty=true;LS.set('penjadwal-meta',META);paintSave()}
+function paintSave(){const b=document.getElementById('savebtn');if(b){b.classList.toggle('dirty',META.dirty);b.textContent=saving?'Menyimpan…':META.dirty?'Simpan':'Tersimpan'}}
+function readable(){
+  const orang=[['Nama','Aktif',...S.scheds.map(x=>x.name)]].concat(S.people.map(p=>[p.name,p.active?'ya':'tidak',...S.scheds.map(x=>x.members.includes(p.id)?'ya':'')]));
+  const jadwal=[['Jadwal','Isi']];
+  const keepW=S.week;for(const x of S.scheds){S.week=weekFor(x,VIEW>TODAY?VIEW:TODAY);const t=(x.kind==='grp'?textGrp(x,x.pres,x.rres,S.week):textDay(x,x.grid,S.week)).replace(/\*/g,'');t.split('\n').forEach((l,i)=>jadwal.push([i?'':x.name,l]))}S.week=keepW;
+  return{orang,jadwal};
+}
+const resSig=o=>JSON.stringify(o.kind==='grp'||o.pres?[o.pres||{},o.rres||{}]:o.grid||{});
+const hasRes=s=>s.kind==='grp'?Object.values(s.pres||{}).some(g=>Object.values(g).some(a=>a.length)):Object.values(s.grid||{}).some(a=>a.length);
+function snapshot(s){
+  if(!hasRes(s))return false;
+  const latest=histSorted(s)[0],cur=s.kind==='grp'?{pres:clone(s.pres),rres:clone(s.rres)}:{grid:clone(s.grid)};
+  if(latest&&resSig(s.kind==='grp'?{pres:latest.pres,rres:latest.rres}:{grid:latest.grid})===resSig(s.kind==='grp'?cur:{grid:cur.grid}))return false;
+  const e=Object.assign({id:uid(),at:TODAY,week:weekFor(s,VIEW>TODAY?VIEW:TODAY)},cur);
+  s.hist=s.hist.filter(x=>x.at!==TODAY);s.hist.push(e);s.hist=histSorted(s).slice(0,60);return true;
+}
+async function saveNow(force){
+  if(saving)return;
+  if(!isRO()&&!VIEWOBJ){let ch=false;for(const x of S.scheds)ch=snapshot(x)||ch;if(ch)LS.set('penjadwal',S)}
+  if(db){saving=true;paintSave();try{await db.doc('app/state').set(clone(S));META.dirty=false;st('Tersimpan')}catch(e){st('Gagal menyimpan, coba lagi')}saving=false;LS.set('penjadwal-meta',META);paintSave();return}
+  if(!remoteOn()){META.dirty=false;LS.set('penjadwal-meta',META);paintSave();st('Tersimpan di perangkat ini. Hubungkan spreadsheet di Setelan supaya tersimpan online.');return}
+  saving=true;paintSave();
+  try{
+    if(isRO()){st('Akun kamu hanya bisa melihat');saving=false;paintSave();return}
+    const j=await api('save',{base:force?'':META.base,data:S,readable:readable()});if(j.auth){saving=false;return}
+    if(j.ok){META={dirty:false,base:j.updated};st('Tersimpan ke spreadsheet · '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}))}
+    else if(j.conflict){sheet(`<h2>Data di spreadsheet lebih baru</h2><p class="hint">Sepertinya ada yang menyimpan dari perangkat lain sejak kamu membuka halaman ini.</p><div class="bar"><button class="pbtn" data-act="forcesave">Timpa dengan versi ini</button><button class="gbtn" data-act="reloadremote">Muat versi spreadsheet</button><button class="gbtn" data-act="sheetx">Batal</button></div>`)}
+    else st('Gagal menyimpan: '+(j.error||'tidak diketahui'));
+  }catch(e){st('Gagal tersambung ke spreadsheet. Perubahan tetap ada di perangkat ini.')}
+  saving=false;LS.set('penjadwal-meta',META);paintSave();
+}
+async function loadRemote(replace){
+  if(!remoteOn()||needLogin())return false;
+  st('Memuat dari spreadsheet…');
+  try{const j=await api('load');if(j.auth)return false;
+    if(!j.ok){st('Spreadsheet menolak: '+(j.error||''));return false}
+    if(!j.data){META.base=j.updated||'';LS.set('penjadwal-meta',META);st(isRO()?'Belum ada data dari admin.':'Spreadsheet masih kosong. Pulihkan cadangan di Setelan, lalu tekan Simpan.');return true}
+    if(META.dirty&&!replace){st('Ada perubahan di perangkat ini yang belum disimpan.');return true}
+    S=norm(j.data);META={dirty:false,base:j.updated||''};LS.set('penjadwal',S);LS.set('penjadwal-meta',META);
+    if(!S.scheds.some(x=>x.id===cur)&&!['people','settings'].includes(cur))cur=S.scheds[0]?.id||'people';
+    render();st('Tersambung ke spreadsheet');return true}
+  catch(e){st('Tidak bisa memuat spreadsheet, memakai data di perangkat ini');return false}
+}
+/* tema */
+const viewerTheme=document.documentElement.dataset.theme;
+function applyTheme(){const t=LS.get('pj-theme','auto'),r=document.documentElement;if(t==='auto'){if(viewerTheme)r.dataset.theme=viewerTheme;else delete r.dataset.theme}else r.dataset.theme=t}
+applyTheme();
+const sch=()=>S.scheds.find(x=>x.id===cur);
+const pName=id=>S.people.find(p=>p.id===id)?.name;
+const names=ids=>(ids||[]).map(pName).filter(Boolean);
+const members=s=>S.people.filter(p=>p.active&&s.members.includes(p.id));
+
+/* ---------- pengacak: jadwal harian ---------- */
+function gen(s){
+  const M=members(s),days=ord(s.days),paused=s.tasks.filter(t=>t.on&&pauseInfo(s,t)),Tk=s.tasks.filter(t=>t.on&&!paused.includes(t)),mx=Math.max(1,+s.opts.maxPerDay||1),mw=+s.opts.maxPerWeek||0;
+  const hc={},last=new Set(),lastHeavy=new Set(),h1=new Set(),h2=new Set();
+  const hs=weekly(s).filter(x=>x.week<S.week);
+  hs.forEach(x=>{const gap=daysBetween(x.week,S.week);for(const k in x.grid){const tid=k.split('_')[1],tt=s.tasks.find(y=>y.id===tid),q=tt?gk(tt):tid;for(const p of x.grid[k]){hc[p+'|'+q]=(hc[p+'|'+q]||0)+1;if(gap<=14)last.add(p+'|'+q);if(tt&&tt.heavy){if(gap<=7)h1.add(p);else if(gap<=14)h2.add(p)}}}});
+  h1.forEach(p=>{if(h2.has(p))lastHeavy.add(p)});
+  const gsc=(p,t)=>(t.heavy?(p.g==='P'?6:p.g==='L'?0:2):(p.g==='L'?1:0))+(t.heavy&&h1.has(p.id)?2:0);
+  const ok=(p,d)=>!(s.off[p.id]||[]).includes(d);
+  let best=null;
+  for(let it=0;it<300;it++){
+    const g={},load={},dc={};let empty=0,lempty=0,oempty=[],rep=0,hsum=0,dbl=0;const hv2=new Set();
+    M.forEach(p=>load[p.id]=0);
+    const add=(k,pid,d)=>{g[k].push(pid);load[pid]=(load[pid]||0)+1;dc[pid+'|'+d]=(dc[pid+'|'+d]||0)+1};
+    const req=[],opt=[];
+    for(const d of days)for(const t of Tk){const k=K(d,t.id);g[k]=[];
+      if(s.locks[k]){(s.grid[k]||[]).forEach(pid=>add(k,pid,d));continue}
+      for(let i=0;i<t.min;i++)(t.opt?opt:req).push([d,t,k])}
+    const pick=(c,t,d)=>{let bp=null,bs=1e9;for(const p of c){const key=p.id+'|'+gk(t);const sc=load[p.id]*4+(dc[p.id+'|'+d]||0)*6+(hc[key]||0)+(s.opts.norep&&last.has(key)?3:0)+gsc(p,t)+Math.random()*2.5;if(sc<bs){bs=sc;bp=p}}return bp};
+    for(const[d,t,k]of [...shuffle(req.filter(x=>x[1].heavy)),...shuffle(req.filter(x=>!x[1].heavy))]){
+      const base=M.filter(p=>ok(p,d)&&!t.ex.includes(p.id)&&!g[k].includes(p.id));
+      let c=base.filter(p=>(dc[p.id+'|'+d]||0)<mx&&(!mw||load[p.id]<mw)),over=false;
+      if(t.heavy){const c2=c.filter(p=>!lastHeavy.has(p.id));if(c2.length)c=c2}
+      if(s.opts.norep){const c3=c.filter(p=>!last.has(p.id+'|'+gk(t)));if(c3.length)c=c3}
+      if(!c.length&&!t.heavy){lempty++;continue}
+      if(!c.length){c=base;over=true}
+      if(!c.length){empty++;continue}
+      const bp=pick(c,t,d);if(over)dbl++;if(t.heavy&&lastHeavy.has(bp.id))hv2.add(bp.name);
+      if(last.has(bp.id+'|'+gk(t)))rep++;hsum+=hc[bp.id+'|'+gk(t)]||0;
+      add(k,bp.id,d);
+    }
+    for(const[d,t,k]of shuffle(opt)){
+      let c=M.filter(p=>ok(p,d)&&!t.ex.includes(p.id)&&!g[k].includes(p.id)&&(dc[p.id+'|'+d]||0)<mx&&(!mw||load[p.id]<mw));
+      if(t.heavy)c=c.filter(p=>!lastHeavy.has(p.id));
+      if(s.opts.norep){const c3=c.filter(p=>!last.has(p.id+'|'+gk(t)));if(c3.length)c=c3}
+      if(!c.length){oempty.push(k);continue}
+      const bp=pick(c,t,d);if(last.has(bp.id+'|'+gk(t)))rep++;hsum+=hc[bp.id+'|'+gk(t)]||0;add(k,bp.id,d);
+    }
+    if(s.opts.fillAll){
+      for(const d of days){
+        for(const p of shuffle(M.filter(p=>ok(p,d)&&!dc[p.id+'|'+d]&&(!mw||load[p.id]<mw)))){
+          let bk=null,bs=1e9;
+          for(const t of Tk){const k=K(d,t.id);if(s.locks[k]||g[k].length>=t.max||t.ex.includes(p.id)||(t.heavy&&lastHeavy.has(p.id)))continue;
+            const key=p.id+'|'+gk(t);const sc=g[k].length/t.max+(hc[key]||0)*.3+(s.opts.norep&&last.has(key)?3:0)+(t.heavy&&lastHeavy.has(p.id)?5:0)+gsc(p,t)*.3+Math.random()*.4;if(sc<bs){bs=sc;bk=k}}
+          if(bk)add(bk,p.id,d);
+        }
+      }
+    }
+    const oe=Object.keys(g).filter(k=>{const t=Tk.find(x=>x.id===k.split('_')[1]);return t&&t.opt&&!g[k].length}).length;
+    const cost=empty*1000+lempty*200+dbl*50+hv2.size*80+oe*5+M.reduce((a,p)=>a+load[p.id]**2,0)*2+rep*3+hsum;
+    if(!best||cost<best.cost)best={cost,g,empty,lempty,dbl,load,hv2};
+  }
+  s.grid=best.g;
+  const w=[];
+  if(best.empty)w.push({bad:1,t:best.empty+' tempat pekerjaan berat kosong: orang yang tersedia tidak cukup.'});
+  const le=[];for(const d of days)for(const t of Tk)if(!t.opt&&!t.heavy&&(s.grid[K(d,t.id)]||[]).length<t.min&&!s.locks[K(d,t.id)])le.push(t.name);
+  if(le.length)w.push({t:'Ringan dilewati karena orang kurang: '+[...new Set(le)].join(', ')});
+  if(best.hv2.size)w.push({bad:1,t:'Dapat berat 3 minggu berturut-turut karena orang kurang: '+[...best.hv2].join(', ')});
+  const fh=[];for(const d of days)for(const t of Tk)if(t.heavy)for(const pid of s.grid[K(d,t.id)]||[]){const p=S.people.find(x=>x.id===pid);if(p&&p.g==='P')fh.push(p.name)}
+  if(fh.length)w.push({t:'Cewe di pekerjaan berat (cowo kurang): '+[...new Set(fh)].join(', ')});
+  if(paused.length)w.push({t:'Jeda minggu ini (2 minggu sekali): '+paused.map(t=>t.name).join(', ')});
+  if(best.dbl)w.push({bad:1,t:best.dbl+' kali aturan maksimal dilanggar karena orangnya kurang.'});
+  const oe=[];for(const d of days)for(const t of Tk)if(t.opt&&!(s.grid[K(d,t.id)]||[]).length)oe.push(t.name);
+  if(oe.length)w.push({t:'Opsional tidak terisi: '+[...new Set(oe)].join(', ')});
+  const idle=M.filter(p=>days.some(d=>ok(p,d))&&!best.load[p.id]).map(p=>p.name);
+  if(idle.length)w.push({t:'Tidak kebagian tugas: '+idle.join(', ')});
+  const ab=M.filter(p=>!days.some(d=>ok(p,d))).map(p=>p.name);
+  if(ab.length)w.push({t:'Tidak hadir: '+ab.join(', ')});
+  s.warn=w;
+}
+
+/* ---------- pengacak: pembagian kelompok ---------- */
+function genGrp(s){
+  const M=members(s),lastH=weekly(s).filter(x=>x.week<S.week)[0];
+  const w=[];
+  for(const part of s.parts){
+    const prev={};if(lastH&&lastH.pres[part.id])for(const gid in lastH.pres[part.id])for(const p of lastH.pres[part.id][gid])prev[p]=gid;
+    const cur0=s.pres[part.id]||{},lockedP=new Set();
+    for(const g of part.groups)if(s.plock[g.id])(cur0[g.id]||[]).forEach(p=>lockedP.add(p));
+    const pool=M.filter(p=>!part.ex.includes(p.id)&&!lockedP.has(p.id)).map(p=>p.id);
+    const open=part.groups.filter(g=>!s.plock[g.id]);
+    let best=null;
+    for(let it=0;it<200;it++){
+      const r={};part.groups.forEach(g=>r[g.id]=s.plock[g.id]?(cur0[g.id]||[]).slice():[]);
+      const q=shuffle(pool.slice());
+      while(q.length&&open.length){const g=open.reduce((a,b)=>(r[b.id].length-b.size)<(r[a.id].length-a.size)?b:a);r[g.id].push(q.shift())}
+      let cost=0;for(const gid in r)for(const p of r[gid])if(prev[p]===gid)cost+=1;
+      cost+=Math.random()*.5;
+      if(!best||cost<best.cost)best={cost,r};
+    }
+    s.pres[part.id]=best.r;
+    const need=part.groups.reduce((a,g)=>a+g.size,0),have=pool.length+lockedP.size;
+    if(have<need)w.push({t:`${part.name}: kurang ${need-have} orang dari ukuran yang diatur.`});
+    if(have>need)w.push({t:`${part.name}: ${have-need} orang lebih, dibagi ke grup yang paling sedikit.`});
+  }
+  const rp=s.parts.find(p=>p.id===s.rot.part);
+  if(rp&&rp.groups.length){
+    const ids=shuffle(rp.groups.map(g=>g.id)),n=ids.length,free=s.rot.blocks.filter(b=>!b.fixed.length),offs=shuffle([...Array(n).keys()]);
+    const lastR=lastH?lastH.rres:null;
+    let best=null;
+    for(let it=0;it<60;it++){
+      const perm=shuffle(ids.slice()),o=shuffle(offs.slice()),rr={};let cost=0;
+      s.rot.tasks.forEach((t,j)=>{rr[t.id]={};free.forEach((b,i)=>{const g=perm[(i+o[j%n])%n];rr[t.id][b.id]=g;if(lastR&&lastR[t.id]&&lastR[t.id][b.id]===g)cost++})});
+      if(!best||cost<best.cost)best={cost,rr};
+    }
+    s.rres=best.rr;
+  }
+  s.warn=w;
+}
+
+/* ---------- tampilan ---------- */
+const IC={
+ grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+ star:'<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z"/>',
+ home:'<path d="M4 11l8-6.5 8 6.5V20a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.2 3.2 0 0 1 0 6.4M18 14.6c2 .7 3.2 2.5 3.6 5.4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+ auto:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',
+ share:'<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>'
+};
+const ico=(n,sz=22)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const kindIcon=s=>s.kind==='grp'?'home':(s.days.length===1?'star':'grid');
+const lockBtn=(k,L,act)=>`<button class="lock" data-act="${act||'lock'}" data-k="${k}" aria-label="${L?'Buka kunci':'Kunci'}" title="${L?'Terkunci, tidak ikut diacak':'Kunci agar tidak ikut diacak'}">${ico('lock',15)}</button>`;
+const deco='<svg class="deco" width="190" height="170" viewBox="0 0 190 170" fill="none" stroke="#fff" stroke-width="1.5"><rect x="40" y="30" width="110" height="140" rx="12" transform="rotate(-14 95 100)"/><rect x="70" y="20" width="110" height="140" rx="12" transform="rotate(-6 125 90)"/></svg>';
+const openSet=new Set();
+
+function render(){
+  const s0=sch();VIEWOBJ=null;PASTE=null;
+  if(s0){if(VIEW<TODAY){PASTE=histAt(s0,VIEW);VIEWOBJ=Object.assign({},s0,s0.kind==='grp'?{pres:PASTE?PASTE.pres||{}:{},rres:PASTE?PASTE.rres||{}:{},plock:{}}:{grid:PASTE?PASTE.grid||{}:{},locks:{}},{warn:[]});S.week=PASTE?PASTE.week:weekFor(s0,VIEW)}else S.week=weekFor(s0,VIEW)}
+  document.body.classList.toggle('ro',isRO()||!!VIEWOBJ);document.body.classList.toggle('member',isRO());
+  if(needLogin()){document.getElementById('nav').innerHTML='';document.getElementById('main').innerHTML=vLogin();return}
+  document.getElementById('nav').innerHTML=S.scheds.map(s=>`<button class="nv ${cur===s.id?'on':''}" data-act="tab" data-id="${s.id}">${ico(kindIcon(s))}<span>${h(s.name)}</span></button>`).join('')
+    +`<button class="nv ${cur==='people'?'on':''}" data-act="tab" data-id="people">${ico('users')}<span>Orang</span></button><button class="nv" data-act="addsched">${ico('plus')}<span>Jadwal baru</span></button><button class="nv ${cur==='settings'?'on':''}" data-act="tab" data-id="settings">${ico('gear')}<span>Setelan</span></button><button class="nv theme" data-act="cycletheme" title="Ganti tema">${ico(themeIcon())}<span>${themeLabel()}</span></button>`;
+  const s=sch();
+  PANELS={};
+  const vs=VIEWOBJ||s;
+  document.getElementById('main').innerHTML=cur==='settings'?vSettings():!s?vPeople():(VIEWOBJ?pastBar():'')+(s.kind==='grp'?vGrp(vs):vDay(vs));
+  if(curPanel&&!subOpen){if(PANELS[curPanel])showPanel();else{curPanel=null;closeSheet()}}
+  else if(curTask&&!subOpen){if(sch()&&sch().tasks&&sch().tasks.some(t=>t.id===curTask))showTaskEditor();else{curTask=null;closeSheet()}}
+}
+function rangeLabel(s){
+  if(s.kind==='grp')return'Minggu '+fmtW(S.week);
+  const d=ord(s.days);if(!d.length)return'';const a=dateOf(d[0]),b=dateOf(d[d.length-1]);
+  return d.length>1?`${DF[d[0]]} ${a.getDate()} ${MON[a.getMonth()]} – ${DF[d[d.length-1]]} ${b.getDate()} ${MON[b.getMonth()]} ${b.getFullYear()}`:`${DF[d[0]]}, ${a.getDate()} ${MON[a.getMonth()]} ${b.getFullYear()}`;
+}
+const topBar=(title,sub)=>`<div class="top"><div><h1>${h(title)}</h1>${sub?`<p class="sub">${h(sub)}</p>`:''}</div><div class="acts"><label class="wk">${ico('cal',18)}<span>Tanggal</span><input type="date" data-f="view" value="${VIEW}" aria-label="Lihat jadwal per tanggal"></label>${VIEW>TODAY?`<button class="gbtn sm" data-act="today">Hari ini</button>`:''}${sch()?`<button class="ib" data-act="copy" title="Salin teks" aria-label="Salin teks">${ico('copy',19)}</button>`:''}<button id="savebtn" class="savebtn ${META.dirty?'dirty':''}" data-act="savenow" title="Simpan (Ctrl+S)">${saving?'Menyimpan…':META.dirty?'Simpan':'Tersimpan'}</button></div></div>`;
+const pastBar=()=>`<div class="pastbar">${ico('cal',18)}<span>${PASTE?`Riwayat per <b>${h(fmtW(VIEW))}</b> · tercatat ${h(fmtW(PASTE.at))}`:`Belum ada riwayat sampai <b>${h(fmtW(VIEW))}</b>`}</span><button class="gbtn sm" data-act="today">Kembali ke hari ini</button>${PASTE?'<button class="gbtn sm adm" data-act="restoreview">Pakai lagi</button>':''}</div>`;
+const THEMES=[['auto','Otomatis','auto'],['light','Terang','sun'],['dark','Gelap','moon']];
+const themeIcon=()=>(THEMES.find(t=>t[0]===LS.get('pj-theme','auto'))||THEMES[0])[2];
+const themeLabel=()=>(THEMES.find(t=>t[0]===LS.get('pj-theme','auto'))||THEMES[0])[1];
+const tools=()=>`<div class="tools"><button class="pbtn" data-act="gen">Acak</button><button class="gbtn" data-act="savehist">Simpan riwayat</button><button class="gbtn" data-act="unlockall">Buka kunci</button></div>`;
+const warnBox=s=>s.warn.length?`<div class="warn">${s.warn.map(w=>`<div class="${w.bad?'bad':''}">${h(w.t)}</div>`).join('')}</div>`:'';
+const cta=(stats,lists)=>`<div class="cta">${deco}<h3>Bagikan ke <span class="pill">grup</span> dalam satu gambar</h3><p>Ekspor jadwal ini jadi PNG HD yang rapi, siap dikirim ke grup WhatsApp.</p><div class="stat">${stats.map(([n,l])=>`<span><b>${n}</b>${h(l)}</span>`).join('')}</div>${(lists||[]).filter(l=>l[1].length).map(([lab,arr,bad])=>`<div class="who2"><span class="${bad?'bad':''}">${h(lab)}</span>${arr.map(n=>`<i>${h(n)}</i>`).join('')}</div>`).join('')}<button data-act="export">Ekspor PNG</button></div>`;
+let PANELS={},curPanel=null,subOpen=false;
+const det=(k,title,body)=>{PANELS[k]={title,body};return''};
+const PLIST={day:[['att','Kehadiran'],['tasks','Pekerjaan'],['rules','Aturan'],['hist','Riwayat']],grp:[['parts','Pembagian'],['rot','Rotasi'],['rules','Aturan'],['hist','Riwayat']]};
+const PICO={att:'users',tasks:'grid',rules:'gear',hist:'cal',parts:'home',rot:'star'};
+const panelBar=kind=>`<div class="pbar">${PLIST[kind].map(([k,l])=>`<button class="pchip" data-act="panel" data-k="${k}">${ico(PICO[k],17)}${l}</button>`).join('')}</div>`;
+function showPanel(){
+  const p=PANELS[curPanel];if(!p)return;const box=document.getElementById('sh'),open=document.getElementById('sheet').classList.contains('open'),sc=open?box.scrollTop:0;
+  const kind=sch()?.kind==='grp'?'grp':'day';
+  box.innerHTML=`<div class="phead"><div class="ptabs">${PLIST[kind].map(([k,l])=>`<button class="${k===curPanel?'on':''}" data-act="panel" data-k="${k}">${l}</button>`).join('')}</div><button class="ib" data-act="sheetx" aria-label="Tutup">✕</button></div><div class="pbody">${p.body}</div>`;
+  sheetSave=null;document.getElementById('sheet').classList.add('open','wide');box.scrollTop=sc;
+}
+
+function vDay(s){
+  const days=ord(s.days),Tk=s.tasks.filter(t=>t.on),M=members(s);
+  const cnt={};let filled=0,slots=0;
+  for(const d of days)for(const t of Tk){const g=s.grid[K(d,t.id)]||[];if(!t.opt||g.length){slots+=t.opt?g.length:Math.max(t.min,g.length)}filled+=g.length;for(const p of g)cnt[p]=(cnt[p]||0)+1}
+  const present=M.filter(p=>days.some(d=>!(s.off[p.id]||[]).includes(d))).length;
+  const okp=p=>days.some(d=>!(s.off[p.id]||[]).includes(d));
+  const belum=M.filter(p=>okp(p)&&!cnt[p.id]).map(p=>p.name),absen=M.filter(p=>!okp(p)).map(p=>p.name);
+  const stats=[[present,'hadir'],[filled,'tugas terisi'],[belum.length,'belum dapat']];
+  const mw=+s.opts.maxPerWeek||0,presentN=M.filter(okp).length,fair=Math.max(1,Math.ceil(filled/Math.max(1,presentN)));
+  const rekap=()=>{
+    if(!filled)return'<p class="empty">Tekan Acak untuk membuat jadwal.</p>';
+    const P=M.filter(okp),mxc=Math.max(1,...P.map(p=>cnt[p.id]||0));
+    const flag=p=>{const c=cnt[p.id]||0;return c===0?'zero':c>(mw||fair)?'dbl':''};
+    const ord2={zero:0,dbl:1,'':2};
+    const list=P.slice().sort((a,b)=>ord2[flag(a)]-ord2[flag(b)]||(cnt[b.id]||0)-(cnt[a.id]||0)||a.name.localeCompare(b.name));
+    const nz0=list.filter(p=>flag(p)==='zero').length,nd=list.filter(p=>flag(p)==='dbl').length;
+    return`<p class="hint">${P.length} orang hadir${nz0?` · <b class="tz">${nz0} belum dapat</b>`:''}${nd?` · <b class="td">${nd} dapat lebih</b>`:''}</p><div class="rk">${list.map(p=>{const c=cnt[p.id]||0,f=flag(p);return`<div class="${f}"><span>${h(p.name)}${f==='dbl'?'<em>lebih</em>':''}</span><i style="width:${c?Math.max(12,c/mxc*100):0}%"></i><span>${c}</span></div>`}).join('')}</div>${absen.length?`<p class="hint" style="margin-top:12px">Tidak hadir: ${h(absen.join(', '))}</p>`:''}`;
+  };
+  let main;
+  if(!Tk.length||!days.length)main=`<p class="empty">Belum ada pekerjaan aktif atau hari yang dipilih. Atur di Pengaturan di bawah.</p>`;
+  else if(days.length===1){const d=days[0];
+    main=`<div class="duo"><div class="box"><div class="lh"><span>No</span><span>Pekerjaan</span><span>Petugas</span><span></span></div>${Tk.map((t,i)=>{const k=K(d,t.id),L=s.locks[k],nn=names(s.grid[k]);
+      const pz=pauseInfo(s,t);
+      return`<div class="lr ${t.opt?'opt':''} ${L?'lk':''} ${pz?'paused':''}"><span class="no">${i+1}</span><div class="tedit" data-act="taskedit" data-id="${t.id}" title="Atur pekerjaan ini"><b>${h(t.name)}</b>${t.desc?`<small>${h(t.desc)}</small>`:''}<span class="tags"><span class="tag ${t.heavy?'hv':''}">${t.heavy?'Berat':'Ringan'}</span>${t.grp?`<span class="tag">${h(t.grp)}</span>`:''}${t.freq>1?'<span class="tag">2 minggu sekali</span>':''}${pz?`<span class="tag">jeda, terakhir ${h(fmtW(pz.last))}</span>`:''}</span></div><button class="nmb who" style="background:var(--c${i%6})" data-act="cell" data-k="${k}">${nn.length?h(nn.join(', ')):`<i>${pz?'jeda minggu ini':t.opt?'opsional':'kosong'}</i>`}</button>${lockBtn(k,L)}</div>`}).join('')}</div><div class="stack2">${cta(stats)}<div class="box rkbox"><h2>Rekap beban</h2>${rekap()}</div></div></div>`}
+  else{
+    const dayCards=days.map((d,i)=>`<div class="dc" style="background:var(--c${i%6})"><header><h3>${DF[d]}</h3><span style="color:var(--a${i%6})">${dl(d)}</span></header>${Tk.map(t=>{const k=K(d,t.id),L=s.locks[k],nn=names(s.grid[k]);return`<div class="as ${L?'lk':''}"><small class="tedit" data-act="taskedit" data-id="${t.id}" title="Atur pekerjaan ini">${h(t.name)}</small><button class="nmb" data-act="cell" data-k="${k}">${nn.length?h(nn.join(', ')):'<i>kosong</i>'}</button>${lockBtn(k,L)}</div>`}).join('')}</div>`).join('');
+    const tail=s.tail&&s.tail.text?`<div class="tailc">${deco}<span>${h(s.tail.label)}</span><h3>${h(s.tail.text)}</h3></div>`:'';
+    main=`<div class="days">${dayCards}${tail}</div>${warnBox(s)}<div class="duo"><div class="box"><h2>Rekap beban</h2>${rekap()}</div>${cta(stats)}</div>`;
+  }
+  return topBar(s.name,rangeLabel(s)+(s.sub?' · '+s.sub:''))+panelBar('day')+`<div class="sec"><h2>Jadwal</h2>${tools()}</div>`+main+(days.length===1?warnBox(s):'')+`
+  <div class="sets">
+  ${det('att','Kehadiran minggu ini',`<p class="hint">Ketuk hari untuk menandai tidak bisa. Ketuk nama untuk absen seminggu penuh.</p>
+    ${M.length?M.map(p=>{const off=s.off[p.id]||[];const allOff=days.length&&days.every(d=>off.includes(d));return`<div class="row"><button class="nm" style="text-align:left;${allOff?'text-decoration:line-through;color:var(--mute)':''}" data-act="pall" data-p="${p.id}">${h(p.name)}</button>${days.length>1?`<div class="pills">${days.map(d=>`<button class="pl x ${off.includes(d)?'off':''}" data-act="pill" data-p="${p.id}" data-d="${d}">${DS[d]}</button>`).join('')}</div>`:`<button class="pl x ${allOff?'off':''}" data-act="pall" data-p="${p.id}">${allOff?'Absen':'Hadir'}</button>`}</div>`}).join(''):`<p class="empty">Belum ada peserta.</p>`}`)}
+  ${det('tasks','Pekerjaan',`<p class="hint">Centang untuk dipakai minggu ini. Angka = jumlah orang minimal–maksimal. Pekerjaan opsional baru diisi kalau masih ada orang sisa.</p>
+    ${s.tasks.map((t,i)=>`<div class="tk"><div class="n">${i+1}</div><div>
+      <div class="ln"><label class="chk"><input type="checkbox" data-f="ton" data-id="${t.id}" ${t.on?'checked':''} aria-label="Pakai"></label><input type="text" value="${h(t.name)}" data-f="tname" data-id="${t.id}" aria-label="Nama pekerjaan"></div>
+      ${days.length===1?`<input type="text" value="${h(t.desc)}" data-f="tdesc" data-id="${t.id}" placeholder="Keterangan" aria-label="Keterangan" style="margin-top:6px;width:100%;font-size:14px">`:''}
+      <div class="ln" style="margin-top:6px"><input type="number" min="1" max="10" value="${t.min}" data-f="tmin" data-id="${t.id}" aria-label="Minimal">–<input type="number" min="1" max="10" value="${t.max}" data-f="tmax" data-id="${t.id}" aria-label="Maksimal">
+      <label class="chk"><input type="checkbox" data-f="topt" data-id="${t.id}" ${t.opt?'checked':''}> Opsional</label>
+      <button class="pl ${t.heavy?'':'off'}" data-act="theavy" data-id="${t.id}" title="Ketuk untuk ganti">${t.heavy?'Berat':'Ringan'}</button>
+      <select data-f="tfreq" data-id="${t.id}" aria-label="Frekuensi" style="padding:6px 10px;font-size:14px"><option value="1" ${t.freq>1?'':'selected'}>Tiap minggu</option><option value="2" ${t.freq>1?'selected':''}>2 minggu sekali</option></select>
+      <button class="gbtn sm" data-act="ex" data-id="${t.id}">Siapa boleh${t.ex.length?` (−${t.ex.length})`:''}</button>
+      <button class="gbtn sm" data-act="mv" data-id="${t.id}" data-d="-1" aria-label="Naikkan">↑</button><button class="gbtn sm" data-act="mv" data-id="${t.id}" data-d="1" aria-label="Turunkan">↓</button>
+      <button class="gbtn sm del" data-act="deltask" data-id="${t.id}">Hapus</button></div></div></div>`).join('')}
+    <div class="row"><button class="gbtn sm" data-act="addtask">+ Tambah pekerjaan</button></div>`)}
+  ${det('rules','Aturan',`
+    <label class="fld"><span>Nama jadwal</span><input type="text" value="${h(s.name)}" data-f="sname"></label>
+    <label class="fld"><span>Keterangan waktu</span><input type="text" value="${h(s.sub)}" data-f="ssub" placeholder="mis. Pukul 15.30 – selesai"></label>
+    <div class="fld"><span>Peserta (${s.members.length} orang)</span><div><button class="gbtn sm" data-act="members">Atur peserta</button></div></div>
+    <div class="fld"><span>Hari</span><div class="pills">${[1,2,3,4,5,6,0].map(d=>`<button class="pl ${s.days.includes(d)?'':'off'}" data-act="sday" data-d="${d}">${DS[d]}</button>`).join('')}</div></div>
+    ${days.length>1?`<div class="fld"><span>Kartu catatan di akhir (kosongkan jika tidak perlu)</span><div style="display:flex;gap:6px"><input type="text" value="${h(s.tail?.label||'')}" data-f="tailL" placeholder="Sabtu" style="width:40%"><input type="text" value="${h(s.tail?.text||'')}" data-f="tailT" placeholder="Kerja bakti" style="flex:1"></div></div>`:''}
+    <label class="fld"><span>Maks tugas per orang per hari</span><input type="number" min="1" max="5" value="${s.opts.maxPerDay}" data-f="maxday" style="width:80px"></label>
+    <label class="fld"><span>Maks tugas per orang per minggu (0 = bebas)</span><input type="number" min="0" max="20" value="${s.opts.maxPerWeek}" data-f="maxweek" style="width:80px"></label>
+    <label class="chk"><input type="checkbox" data-f="fillall" ${s.opts.fillAll?'checked':''}> Semua yang hadir harus kebagian</label>
+    <label class="chk"><input type="checkbox" data-f="norep" ${s.opts.norep?'checked':''}> Hindari tugas yang sama dengan minggu lalu</label>
+    <div class="row" style="margin-top:8px"><button class="gbtn sm del" data-act="delsched">Hapus jadwal ini</button></div>`)}
+  ${histDet(s)}
+  </div>`;
+}
+const histDet=s=>det('hist','Riwayat',`<p class="hint">Tercatat otomatis setiap kamu menekan Simpan dan jadwalnya berubah, memakai tanggal perubahan. Pilih tanggal di atas untuk melihat jadwal yang berlaku saat itu.</p>
+    <div class="tools" style="margin-bottom:10px"><button class="pbtn" data-act="addhist">+ Tambah riwayat</button><button class="gbtn" data-act="copyhistall">Salin semua riwayat</button></div>
+    ${s.hist.length?histSorted(s).map(x=>`<div class="hist"><span><b>${h(fmtW(x.at))}</b><small style="display:block;color:var(--mute)">untuk minggu ${h(fmtW(x.week))}</small></span><span><button class="gbtn sm" data-act="viewhist" data-id="${x.id}">Lihat</button> <button class="gbtn sm" data-act="edithist" data-id="${x.id}">Ubah</button> <button class="gbtn sm del" data-act="delhist" data-id="${x.id}">Hapus</button></span></div>`).join(''):'<p class="empty">Belum ada riwayat.</p>'}`);
+/* ---------- riwayat: teks <-> data ---------- */
+const nz=t=>String(t||'').toLowerCase().replace(/[*_]/g,'').replace(/\s+/g,' ').trim();
+const findBy=(list,name,key)=>{const n=nz(name);if(!n)return null;return list.find(x=>nz(x[key||'name'])===n)||list.find(x=>{const v=nz(x[key||'name']);return v.startsWith(n)||n.startsWith(v)})||null};
+function histText(s,e,at){
+  let out=`Tanggal: ${at}\n`;
+  const nm=ids=>names(ids).join(', ');
+  if(s.kind==='grp'){
+    for(const p of s.parts){out+=`\n${p.name}\n`;for(const g of p.groups)out+=`- ${g.name}: ${nm(e.pres?.[p.id]?.[g.id])}\n`}
+    const rp=s.parts.find(p=>p.id===s.rot.part);
+    for(const t of s.rot.tasks){out+=`\n${t.name}\n`;for(const b of s.rot.blocks){if(b.fixed.length)continue;const g=rp?.groups.find(x=>x.id===e.rres?.[t.id]?.[b.id]);out+=`- ${b.label}: ${g?g.name:''}\n`}}
+  }else{
+    const days=ord(s.days);
+    for(const d of days){if(days.length>1)out+=`\n${DF[d]}\n`;else out+='\n';for(const t of s.tasks)out+=`- ${t.name}: ${nm(e.grid?.[K(d,t.id)])}\n`}
+  }
+  return out.trim()+'\n';
+}
+function parseHist(s,txt,fallbackWeek){
+  const res=[],warn=new Set();let curE=null,curDay=null,sec=null;
+  const days=s.days?ord(s.days):[],rp=s.parts?s.parts.find(p=>p.id===s.rot.part):null;
+  const start=at=>{curE={at,week:weekFor(s,at),grid:{},pres:{},rres:{},n:0};res.push(curE);curDay=days.length===1?days[0]:null;sec=null};
+  const toIds=str=>String(str).split(/,|&|\bdan\b|\//i).map(x=>x.trim()).filter(x=>x&&!/^[-–—]+$/.test(x)).map(n=>{const p=findBy(S.people,n);if(!p)warn.add('Nama tidak dikenal: '+n);return p&&p.id}).filter(Boolean);
+  for(let raw of txt.split(/\r?\n/)){
+    const line=raw.replace(/[*_]/g,'').trim();if(!line)continue;
+    let m=line.match(/^(?:minggu|tanggal)\s*:?\s*(\d{4})-(\d{1,2})-(\d{1,2})/i)||null,wk=null;
+    if(m)wk=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+    else if(m=line.match(/^(?:minggu|tanggal)\s*:?\s*(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/i))wk=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+    else if(m=line.match(/^(?:minggu|tanggal)\s*:?\s*(\d{1,2})\s+([a-z]{3})[a-z]*\s+(\d{4})/i)){const mi=MON.findIndex(x=>x.toLowerCase()===m[2].toLowerCase());if(mi>=0)wk=`${m[3]}-${String(mi+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+    if(wk){if(!isNaN(pd(wk)))start(wk);continue}
+    const item=line.match(/^(?:[-•·]|\d+[.)])\s*(.+?)\s*:\s*(.*)$/);
+    if(!item){
+      if(s.kind!=='grp'){const di=DF.findIndex(x=>nz(line).startsWith(x.toLowerCase()));if(di>=0&&days.includes(di)){if(!curE)start(fallbackWeek);curDay=di}}
+      else{const p=findBy(s.parts,line),t=findBy(s.rot.tasks,line);sec=p?{p}:t?{t}:sec}
+      continue}
+    if(!curE)start(fallbackWeek);
+    const [,label,val]=item;
+    if(s.kind!=='grp'){
+      if(curDay==null){warn.add('Baris tanpa hari: '+line);continue}
+      const t=findBy(s.tasks,label);if(!t){warn.add('Pekerjaan tidak dikenal: '+label);continue}
+      const ids=toIds(val);if(ids.length){curE.grid[K(curDay,t.id)]=ids;curE.n+=ids.length}
+    }else if(sec&&sec.p){
+      const g=findBy(sec.p.groups,label);if(!g){warn.add('Grup tidak dikenal: '+label);continue}
+      const ids=toIds(val);(curE.pres[sec.p.id]=curE.pres[sec.p.id]||{})[g.id]=ids;curE.n+=ids.length;
+    }else if(sec&&sec.t){
+      const b=findBy(s.rot.blocks,label,'label');if(!b){warn.add('Hari tidak dikenal: '+label);continue}
+      if(b.fixed.length||!val.trim())continue;
+      const g=rp&&findBy(rp.groups,val);if(!g){warn.add('Grup tidak dikenal: '+val);continue}
+      (curE.rres[sec.t.id]=curE.rres[sec.t.id]||{})[b.id]=g.id;curE.n++;
+    }else warn.add('Baris di luar bagian mana pun: '+line);
+  }
+  return{entries:res.filter(e=>e.n),warn:[...warn]};
+}
+let HISTEDIT=null;
+function histEditor(s,text,wk,editId){
+  HISTEDIT=editId||null;
+  sheet(`<h2>${editId?'Ubah riwayat':'Tambah riwayat'}</h2><p class="hint">Ketik atau tempel jadwal lama dengan format di bawah. Tanggal = tanggal jadwal itu dibuat atau diubah. Satu teks boleh berisi beberapa riwayat, masing-masing diawali baris <b>Tanggal: tahun-bulan-tanggal</b>. Nama dipisah koma.</p>
+  <div class="tools" style="margin-bottom:10px"><button class="gbtn sm" data-act="histtpl">Templat kosong</button><button class="gbtn sm" data-act="histcur">Isi dari jadwal sekarang</button><button class="gbtn sm" data-act="histcopy">Salin teks</button></div>
+  <textarea id="htxt" spellcheck="false" style="min-height:300px">${h(text)}</textarea>
+  <div id="hprev" class="warn" style="margin-top:10px"></div>
+  <div class="bar"><button class="gbtn" data-act="histcheck">Periksa</button><button class="pbtn" data-act="histsave">Simpan ke riwayat</button><button class="gbtn" data-act="sheetx">Batal</button></div>`);
+}
+function histPreview(r){
+  const el=document.getElementById('hprev');if(!el)return;
+  el.innerHTML=(r.entries.length?r.entries.map(e=>`<div>${h(fmtW(e.at))}: ${e.n} isian</div>`).join(''):'<div class="bad">Belum ada isian yang terbaca</div>')+r.warn.slice(0,8).map(w=>`<div class="bad">${h(w)}</div>`).join('')+(r.warn.length>8?`<div class="bad">dan ${r.warn.length-8} lainnya</div>`:'');
+}
+const prevWeek=()=>TODAY;
+
+function vGrp(s){
+  const rp=s.parts.find(p=>p.id===s.rot.part);
+  const gIdx=gid=>rp?rp.groups.findIndex(g=>g.id===gid):-1;
+  const partsHtml=s.parts.map((p,pi)=>{const r=s.pres[p.id]||{};return`<div class="sec"><h2>${h(p.name)}</h2>${pi===0?tools():''}</div>${p.ex.length?`<p class="hint">Tidak ikut: ${h(names(p.ex).join(', '))}</p>`:''}<div class="gwrap">${p.groups.map((g,i)=>{const L=s.plock[g.id],nn=names(r[g.id]);return`<div style="position:relative" class="${L?'lk':''}"><button class="gc" style="background:var(--c${i%6})" data-act="gcell" data-p="${p.id}" data-k="${g.id}"><h3>${h(g.name)}</h3><span class="ct" style="color:var(--a${i%6})">${nn.length}/${g.size} orang</span><ul>${nn.length?nn.map(n=>`<li>${h(n)}</li>`).join(''):'<li style="opacity:.45">kosong</li>'}</ul><span class="ed">Ketuk untuk ubah anggota</span></button>${lockBtn(g.id,L,'glock')}</div>`}).join('')}</div>`}).join('');
+  const stats=[[members(s).length,'penghuni'],[s.parts.reduce((a,p)=>a+p.groups.length,0),'grup'],[s.rot.tasks.length,'tugas harian']];
+  const lists=s.parts.map(p=>{const inG=new Set(Object.values(s.pres[p.id]||{}).flat());return['Belum masuk '+p.name.toLowerCase(),members(s).filter(m=>!p.ex.includes(m.id)&&!inG.has(m.id)).map(m=>m.name),true]});
+  const rot=s.rot.tasks.length&&s.rot.blocks.length?`<div class="box"><h2>Rotasi harian</h2><div class="scroll"><table class="rt"><thead><tr><th>Hari</th>${s.rot.tasks.map(t=>`<th>${h(t.name)}</th>`).join('')}</tr></thead><tbody>${s.rot.blocks.map(b=>`<tr><th>${h(b.label)}</th>${s.rot.tasks.map(t=>{if(b.fixed.length)return`<td><span class="chipd">${h(names(b.fixed).join(' & '))}</span></td>`;const gid=s.rres[t.id]?.[b.id],i=gIdx(gid);return`<td><select data-f="rsel" data-t="${t.id}" data-b="${b.id}" aria-label="${h(t.name)} ${h(b.label)}" style="background:${i>=0?`var(--c${i%6})`:'var(--soft)'}"><option value="">—</option>${(rp?rp.groups:[]).map(g=>`<option value="${g.id}" ${gid===g.id?'selected':''}>${h(g.name)}</option>`).join('')}</select></td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`:'<div class="box"><p class="empty">Belum ada rotasi. Atur di Pengaturan.</p></div>';
+  return topBar(s.name,rangeLabel(s))+panelBar('grp')+(s.parts.length?'':`<div class="sec"><h2>Pembagian</h2>${tools()}</div>`)+partsHtml+warnBox(s)+`<div class="duo">${rot}${cta(stats,lists)}</div>
+  <div class="sets">
+  ${det('parts','Pembagian dan anggota',`<p class="hint">Tiap pembagian mengacak peserta ke grup sesuai ukurannya. Tombol Anggota untuk mengisi grup secara manual.</p>
+    ${s.parts.map(p=>`<div class="part"><div class="ln"><input type="text" class="grow" value="${h(p.name)}" data-f="pname2" data-p="${p.id}" aria-label="Nama pembagian"><button class="gbtn sm" data-act="pex" data-p="${p.id}">Tidak ikut${p.ex.length?` (${p.ex.length})`:''}</button><button class="gbtn sm del" data-act="delpart" data-p="${p.id}">Hapus</button></div>
+      ${p.groups.map(g=>`<div class="row"><input type="text" class="grow" value="${h(g.name)}" data-f="gname" data-p="${p.id}" data-g="${g.id}" aria-label="Nama grup"><input type="number" min="1" max="20" value="${g.size}" data-f="gsize" data-p="${p.id}" data-g="${g.id}" style="width:62px" aria-label="Ukuran"> orang <button class="gbtn sm" data-act="gcell" data-p="${p.id}" data-k="${g.id}">Anggota (${(s.pres[p.id]?.[g.id]||[]).length})</button><button class="gbtn sm del" data-act="delgrp" data-p="${p.id}" data-g="${g.id}">Hapus</button></div>`).join('')}
+      <div class="row"><button class="gbtn sm" data-act="addgrp" data-p="${p.id}">+ Grup</button></div></div>`).join('')}
+    <div class="row"><button class="gbtn sm" data-act="addpart">+ Pembagian</button></div>`)}
+  ${det('rot','Rotasi',`<p class="hint">Grup dari pembagian yang dipilih digilir per blok hari. Blok dengan petugas tetap tidak ikut digilir.</p>
+    <label class="fld"><span>Grup yang digilir</span><select data-f="rpart"><option value="">—</option>${s.parts.map(p=>`<option value="${p.id}" ${s.rot.part===p.id?'selected':''}>${h(p.name)}</option>`).join('')}</select></label>
+    <div class="fld"><span>Blok hari</span></div>
+    ${s.rot.blocks.map(b=>`<div class="row"><input type="text" class="grow" value="${h(b.label)}" data-f="blabel" data-b="${b.id}" aria-label="Label hari"><button class="gbtn sm" data-act="bfix" data-b="${b.id}">${b.fixed.length?'Tetap: '+h(names(b.fixed).join(' & ')):'Petugas tetap'}</button><button class="gbtn sm del" data-act="delblk" data-b="${b.id}">Hapus</button></div>`).join('')}
+    <div class="row"><button class="gbtn sm" data-act="addblk">+ Blok hari</button></div>
+    <div class="fld" style="margin-top:10px"><span>Tugas</span></div>
+    ${s.rot.tasks.map(t=>`<div class="row"><input type="text" class="grow" value="${h(t.name)}" data-f="rtname" data-t="${t.id}" aria-label="Nama tugas"><button class="gbtn sm del" data-act="delrt" data-t="${t.id}">Hapus</button></div>`).join('')}
+    <div class="row"><button class="gbtn sm" data-act="addrt">+ Tugas</button></div>`)}
+  ${det('rules','Aturan',`<label class="fld"><span>Nama jadwal</span><input type="text" value="${h(s.name)}" data-f="sname"></label>
+    <div class="fld"><span>Peserta (${s.members.length} orang)</span><div><button class="gbtn sm" data-act="members">Atur peserta</button></div></div>
+    <div class="row" style="margin-top:8px"><button class="gbtn sm del" data-act="delsched">Hapus jadwal ini</button></div>`)}
+  ${histDet(s)}
+  </div>`;
+}
+
+function vPeople(){
+  return topBar('Orang',S.people.length+' orang terdaftar')+`<p class="hint">Ketuk nama jadwal untuk memasukkan atau mengeluarkan orang dari jadwal itu. Ketuk L/P untuk mengisi Cowo atau Cewe, dipakai untuk membagi pekerjaan berat. Matikan "Aktif" untuk orang yang lama tidak ada.</p>
+    ${S.people.map(p=>`<div class="row"><input type="text" class="nm" value="${h(p.name)}" data-f="pname" data-id="${p.id}" aria-label="Nama">
+      <div class="pills">${S.scheds.map(s=>`<button class="pl ${s.members.includes(p.id)?'':'off'}" data-act="pm" data-p="${p.id}" data-s="${s.id}">${h(s.name)}</button>`).join('')}
+      <button class="pl ${p.g?'':'off'}" data-act="pg2" data-p="${p.id}" title="Ketuk untuk ganti" style="${p.g==='P'?'background:var(--c4);color:var(--a4)':p.g==='L'?'background:var(--c3);color:var(--a3)':''}">${p.g==='L'?'Cowo':p.g==='P'?'Cewe':'L/P?'}</button>
+      <button class="pl x ${p.active?'':'off'}" data-act="pact" data-p="${p.id}">Aktif</button></div>
+      <button class="gbtn sm del" data-act="delp" data-p="${p.id}">Hapus</button></div>`).join('')}
+    <div class="row" style="align-items:start"><textarea id="newp" rows="2" placeholder="Tambah nama, pisahkan dengan koma atau baris baru" style="flex:1 1 220px"></textarea><button class="pbtn" data-act="addp">Tambah</button></div>
+  `;
+}
+function vSettings(){
+  const th=LS.get('pj-theme','auto');
+  if(SESS.role==='admin'&&remoteOn()&&USERS===null){USERS=undefined;loadUsers()}
+  return topBar('Setelan','Tampilan, spreadsheet dan cadangan')+`<div class="sets">
+  <div class="card2"><h3>Tampilan</h3><p class="hint">Disimpan di perangkat ini.</p><div class="seg">${THEMES.map(([k,l,i])=>`<button class="${th===k?'on':''}" data-act="settheme" data-k="${k}">${ico(i,18)}${l}</button>`).join('')}</div></div>
+  <div class="card2"><h3>Nama kantor</h3><p class="hint">Tampil di kepala gambar PNG.</p><input type="text" value="${h(S.org)}" data-f="org" style="width:100%"></div>
+  <div class="card2"><h3>Spreadsheet</h3>${IN_ART?`<p class="hint">Di halaman ini data tersimpan di Claude. Koneksi Google Sheet dan login dipakai di versi GitHub Pages.</p>`:`<p class="hint">URL Web App dari Apps Script. Disimpan di perangkat ini.</p>
+    <label class="fld"><span>URL Web App</span><input type="url" id="cfurl" value="${h(CONF.url)}" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <div class="tools"><button class="pbtn" data-act="saveconf">${CONF.url?'Ganti URL':'Sambungkan'}</button>${CONF.url?'<button class="gbtn" data-act="reloadremote">Muat ulang data</button><button class="gbtn" data-act="copylink">Salin link untuk tim</button>':''}</div>
+    <p class="hint" style="margin-top:10px">${CONF.url?'Link untuk tim sudah berisi alamat spreadsheet, jadi mereka cukup login.':'Belum tersambung, data hanya di perangkat ini.'}</p>`}</div>
+  ${SESS.token?`<div class="card2"><h3>Akun</h3><p class="hint">Masuk sebagai <b>${h(SESS.user)}</b> · ${SESS.role==='admin'?'admin':'anggota (hanya melihat)'}</p><div class="tools"><button class="gbtn" data-act="chpass">Ganti password</button><button class="gbtn del" data-act="logout">Keluar</button></div>
+    ${SESS.role==='admin'?`<div class="fld" style="margin-top:16px"><span>Daftar akun</span></div>${Array.isArray(USERS)?USERS.map(u=>`<div class="row"><span class="nm">${h(u.user)}</span><span class="pl ${u.role==='admin'?'':'off'}" style="display:inline-flex;align-items:center">${u.role}</span>${u.user!==SESS.user?`<button class="gbtn sm" data-act="resetuser" data-u="${h(u.user)}" data-r="${u.role}">Atur ulang</button><button class="gbtn sm del" data-act="deluser" data-u="${h(u.user)}">Hapus</button>`:''}</div>`).join(''):'<p class="empty">Memuat…</p>'}
+    <div class="row" style="margin-top:6px"><button class="pbtn" data-act="adduser">+ Tambah akun</button></div>`:''}</div>`:''}
+  <div class="card2"><h3>Cadangan</h3><p class="hint">Teks JSON untuk dipindah ke perangkat atau versi lain.</p><div class="tools"><button class="gbtn" data-act="export-json">Salin cadangan</button><button class="gbtn" data-act="import">Pulihkan</button></div></div>
+  </div>`;
+}
+let LOGINSTATE=null,LOGINERR='';
+function vLogin(){
+  if(LOGINSTATE===null){LOGINSTATE='cek';LOGINERR='';api('status').then(j=>{if(!j.ok||typeof j.hasUsers!=='boolean'){LOGINSTATE='login';LOGINERR='Apps Script yang aktif masih versi lama (belum ada fitur login). Di Apps Script: Terapkan → Kelola deployment → Edit → Versi: Versi baru → Terapkan, lalu muat ulang halaman ini.'}else LOGINSTATE=j.hasUsers?'login':'setup';render()}).catch(()=>{LOGINSTATE='login';LOGINERR='Tidak bisa menghubungi Apps Script. Cek URL di Setelan dan koneksi internet.';render()})}
+  const setup=LOGINSTATE==='setup';
+  return`<div class="login"><div class="logo" aria-hidden="true">${ico('cal',30)}</div><h1>${setup?'Buat akun admin':'Masuk'}</h1><p class="sub">${setup?'Spreadsheet ini belum punya akun. Akun pertama otomatis jadi admin.':'Penjadwal piket'+(S.org?' · '+h(S.org):'')}</p>
+    ${LOGINSTATE==='cek'?'<p class="hint">Memeriksa…</p>':`<label class="fld"><span>Username</span><input id="lu" autocomplete="username" autocapitalize="none"></label><label class="fld"><span>Password</span><input id="lp" type="password" autocomplete="${setup?'new-password':'current-password'}"></label>${setup?'<p class="hint">Minimal 6 karakter.</p>':''}<button class="pbtn" style="width:100%" data-act="login">${setup?'Buat dan masuk':'Masuk'}</button>`}
+    <p class="hint" id="lmsg" style="margin-top:12px;min-height:1.5em;color:${LOGINERR?'var(--ac)':''}">${h(LOGINERR)}</p>
+    <div class="tools" style="margin-top:6px"><button class="gbtn sm" data-act="recheck">Periksa lagi</button><button class="gbtn sm" data-act="unconf">Pakai tanpa spreadsheet</button></div></div>`;
+}
+async function doLogin(){
+  const u=document.getElementById('lu')?.value.trim(),p=document.getElementById('lp')?.value||'',m=document.getElementById('lmsg');
+  if(!u||!p){m.textContent='Isi username dan password';return}
+  m.textContent='Memeriksa…';
+  try{const j=await api(LOGINSTATE==='setup'?'setup':'login',{user:u,pass:p});
+    if(!j.ok){m.textContent=j.error||'Gagal masuk';return}
+    SESS={token:j.token,user:j.user,role:j.role};LS.set('pj-sess',SESS);LOGINSTATE=null;
+    try{localStorage.removeItem('penjadwal')}catch(e){}S=seed();META={dirty:false,base:''};cur=S.scheds[0].id;
+    render();await loadRemote(true);
+  }catch(e){m.textContent='Tidak bisa tersambung. Cek URL dan internet.'}
+}
+async function loadUsers(){const j=await api('users');if(j.ok){USERS=j.users;if(cur==='settings')render()}}
+function userSheet(user,role){
+  sheet(`<h2>${user?'Atur ulang akun':'Tambah akun'}</h2><label class="fld"><span>Username</span><input id="nu" value="${h(user||'')}" ${user?'readonly':''} autocapitalize="none"></label><label class="fld"><span>Password ${user?'baru':''}</span><input id="np" type="password" autocomplete="new-password"></label>
+  <div class="fld"><span>Peran</span><div class="seg"><label class="chk"><input type="radio" name="nr" value="anggota" ${role!=='admin'?'checked':''}> Anggota (hanya melihat)</label><label class="chk"><input type="radio" name="nr" value="admin" ${role==='admin'?'checked':''}> Admin</label></div></div>
+  <p class="hint" id="nmsg"></p><div class="bar"><button class="pbtn" data-act="douser">Simpan akun</button><button class="gbtn" data-act="sheetx">Batal</button></div>`);
+}
+/* ---------- lembar pop-up ---------- */
+let sheetSave=null;
+let curTask=null;
+function showTaskEditor(){
+  const s=sch(),t=s.tasks.find(x=>x.id===curTask);if(!t)return;const single=ord(s.days).length===1,box=document.getElementById('sh');
+  box.innerHTML=`<div class="phead"><h2 style="margin:0">Atur pekerjaan</h2><button class="ib" data-act="sheetx" aria-label="Tutup">✕</button></div><div class="pbody">
+  <label class="fld"><span>Nama pekerjaan</span><input type="text" value="${h(t.name)}" data-f="tname" data-id="${t.id}"></label>
+  ${single?`<label class="fld"><span>Keterangan</span><input type="text" value="${h(t.desc)}" data-f="tdesc" data-id="${t.id}"></label>`:''}
+  <div class="fld"><span>Jumlah orang (minimal – maksimal)</span><div class="ln"><input type="number" min="1" max="10" value="${t.min}" data-f="tmin" data-id="${t.id}" style="width:70px">–<input type="number" min="1" max="10" value="${t.max}" data-f="tmax" data-id="${t.id}" style="width:70px"></div></div>
+  <label class="fld"><span>Kelompok tugas: pekerjaan dengan kelompok sama dianggap tugas yang sama, jadi orang yang minggu lalu mengerjakannya tidak dapat lagi</span><input type="text" value="${h(t.grp||'')}" data-f="tgrp" data-id="${t.id}" placeholder="mis. kamar mandi" list="grplist"></label><datalist id="grplist">${[...new Set(s.tasks.map(x=>x.grp).filter(Boolean))].map(g=>`<option value="${h(g)}">`).join('')}</datalist>
+  <div class="fld"><span>Jenis</span><div class="seg"><button class="${t.heavy?'on':''}" data-act="tsetheavy" data-id="${t.id}" data-v="1">Berat</button><button class="${t.heavy?'':'on'}" data-act="tsetheavy" data-id="${t.id}" data-v="0">Ringan</button></div></div>
+  <div class="fld"><span>Frekuensi</span><div class="seg"><button class="${t.freq>1?'':'on'}" data-act="tsetfreq" data-id="${t.id}" data-v="1">Tiap minggu</button><button class="${t.freq>1?'on':''}" data-act="tsetfreq" data-id="${t.id}" data-v="2">2 minggu sekali</button></div></div>
+  <label class="chk"><input type="checkbox" data-f="ton" data-id="${t.id}" ${t.on?'checked':''}> Dipakai minggu ini</label>
+  <label class="chk"><input type="checkbox" data-f="topt" data-id="${t.id}" ${t.opt?'checked':''}> Opsional (diisi kalau masih ada orang sisa)</label>
+  <div class="tools" style="margin-top:14px"><button class="gbtn" data-act="ex" data-id="${t.id}">Siapa boleh${t.ex.length?` (−${t.ex.length})`:''}</button><button class="gbtn del" data-act="deltask" data-id="${t.id}">Hapus pekerjaan</button></div></div>`;
+  sheetSave=null;document.getElementById('sheet').classList.add('open','wide');
+}
+function sheet(html,onSave){subOpen=!!curPanel||!!curTask;document.getElementById('sh').innerHTML=html;document.getElementById('sh').scrollTop=0;sheetSave=onSave;const el=document.getElementById('sheet');el.classList.remove('wide');el.classList.add('open')}
+function closeSheet(){sheetSave=null;if(subOpen){subOpen=false;if(curPanel&&PANELS[curPanel]){showPanel();return}if(curTask){showTaskEditor();return}}curPanel=null;curTask=null;document.getElementById('sheet').classList.remove('open','wide')}
+function pickSheet(title,hint,items,onSave){
+  sheet(`<h2>${h(title)}</h2><p class="hint">${h(hint)}</p><div class="list">${items.map(i=>`<label class="chk"><input type="checkbox" value="${i.id}" ${i.on?'checked':''}> ${h(i.label)}</label>`).join('')}</div>
+  <div class="bar"><button class="pbtn" data-act="sheetok">Simpan</button><button class="gbtn" data-act="sheetx">Batal</button></div>`,
+  ()=>onSave([...document.querySelectorAll('#sh input[type=checkbox]:checked')].map(x=>x.value)));
+}
+
+function textDay(s,grid,wk){
+  const days=ord(s.days),Tk=s.tasks.filter(t=>t.on&&!pauseInfo(s,t));if(!days.length)return s.name;
+  const a=dateOf(days[0],wk),b=dateOf(days[days.length-1],wk);
+  let out=`*${s.name}*\n${days.length>1?`${a.getDate()}/${a.getMonth()+1} – ${b.getDate()}/${b.getMonth()+1}`:`${DF[days[0]]}, ${a.getDate()}/${a.getMonth()+1}`}${s.sub?' · '+s.sub:''}\n`;
+  if(days.length===1){out+='\n';Tk.forEach((t,i)=>{const pp=names(grid[K(days[0],t.id)]);out+=`${i+1}. ${t.name}: ${pp.length?pp.join(', '):'-'}\n`})}
+  else for(const d of days){out+=`\n*${DF[d]}*\n`;for(const t of Tk){const pp=names(grid[K(d,t.id)]);out+=`- ${t.name}: ${pp.length?pp.join(', '):'-'}\n`}}
+  if(days.length>1&&s.tail&&s.tail.text)out+=`\n*${s.tail.label}*: ${s.tail.text}\n`;
+  return out.trim();
+}
+function textGrp(s,pres,rres,wk){
+  let out=`*${s.name}*\nMinggu ${fmtW(wk)}\n`;
+  const gName=gid=>{for(const p of s.parts){const g=p.groups.find(x=>x.id===gid);if(g)return g.name}return'-'};
+  for(const p of s.parts){out+=`\n*${p.name}*\n`;for(const g of p.groups)out+=`- ${g.name}: ${names(pres[p.id]?.[g.id]).join(', ')||'-'}\n`}
+  for(const t of s.rot.tasks){out+=`\n*${t.name}*\n`;for(const b of s.rot.blocks)out+=`- ${b.label}: ${b.fixed.length?names(b.fixed).join(' & '):gName(rres[t.id]?.[b.id])}\n`}
+  return out.trim();
+}
+async function copyText(t,label){
+  try{await navigator.clipboard.writeText(t);st(label+' disalin')}
+  catch(e){sheet(`<h2>Salin manual</h2><textarea readonly>${h(t)}</textarea><div class="bar"><button class="gbtn" data-act="sheetx">Tutup</button></div>`);setTimeout(()=>document.querySelector('#sh textarea')?.select(),50)}
+}
+
+/* ---------- gambar PNG ---------- */
+const PAL=[['#e6ddf6','#7a5bc4'],['#d8efdc','#3c9a5f'],['#f7efc8','#a8831a'],['#dbe9fb','#3f74c9'],['#fbe0e4','#c4566a'],['#dff2f0','#2a8f86']];
+const FF=(w,sz)=>`${w} ${sz}px "Plus Jakarta Sans", system-ui, sans-serif`;
+function painter(ctx,dry){
+  const P={};
+  P.rr=(x,y,w,hh,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+hh,r);ctx.arcTo(x+w,y+hh,x,y+hh,r);ctx.arcTo(x,y+hh,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()};
+  P.box=(x,y,w,hh,r,c)=>{if(dry)return;ctx.fillStyle=c;P.rr(x,y,w,hh,r);ctx.fill()};
+  P.fit=(t,maxW)=>{t=String(t);if(!maxW||ctx.measureText(t).width<=maxW)return t;while(t.length>1&&ctx.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'};
+  P.size=(t,w,maxS,minS,wt)=>{let s=maxS;ctx.font=FF(wt,s);while(s>minS&&ctx.measureText(t).width>w){s--;ctx.font=FF(wt,s)}return s};
+  P.t=(t,x,y,wt,sz,c,al,maxW)=>{ctx.font=FF(wt,sz);const v=P.fit(t,maxW);const w=ctx.measureText(v).width;if(!dry){ctx.fillStyle=c;ctx.textAlign=al||'left';ctx.textBaseline='alphabetic';ctx.fillText(v,x,y)}return w};
+  P.wrap=(t,maxW,wt,sz)=>{ctx.font=FF(wt,sz);const out=[];let cur='';for(const w of String(t).split(/\s+/)){const tr=cur?cur+' '+w:w;if(ctx.measureText(tr).width>maxW&&cur){out.push(cur);cur=w}else cur=tr}if(cur)out.push(cur);return out};
+  P.line=(x1,y1,x2,y2,c,lw)=>{if(dry)return;ctx.strokeStyle=c;ctx.lineWidth=lw||2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()};
+  return P;
+}
+const shareW=s=>s.kind!=='grp'&&ord(s.days).length===1?1600:1080;
+function paintShare(ctx,s,dry){
+  const P=painter(ctx,dry),W=shareW(s),OUT=40,FR=14,PAD=46,X0=OUT+FR+PAD,CW=W-2*X0,INK='#17171a',MU='#8b909a';
+  // latar dan bingkai digambar setelah tinggi diketahui; di sini hanya konten
+  let y=OUT+FR+PAD;
+  // kepala
+  P.box(X0,y,64,64,20,'#f7efc8');
+  if(!dry){ctx.strokeStyle='#1d1d1f';ctx.lineWidth=3.2;ctx.lineCap='round';ctx.lineJoin='round';P.rr(X0+16,y+18,32,30,7);ctx.stroke();ctx.beginPath();ctx.moveTo(X0+16,y+28);ctx.lineTo(X0+48,y+28);ctx.moveTo(X0+24,y+12);ctx.lineTo(X0+24,y+21);ctx.moveTo(X0+40,y+12);ctx.lineTo(X0+40,y+21);ctx.moveTo(X0+25,y+38);ctx.lineTo(X0+30,y+43);ctx.lineTo(X0+39,y+34);ctx.stroke()}
+  P.t(S.org||'Jadwal',X0+84,y+29,700,22,INK,'left',420);
+  P.t(s.kind==='grp'?'Jadwal rumah tangga':'Jadwal piket',X0+84,y+55,500,18,MU);
+  const rl=rangeLabel(s);ctx.font=FF(700,18);const rw=ctx.measureText(rl).width+40;
+  P.box(X0+CW-rw,y+10,rw,46,23,'#dbe9fb');P.t(rl,X0+CW-rw/2,y+40,700,18,'#1f4f8f','center');
+  y+=64+56;
+  const ts=P.size(s.name,CW,64,40,800);P.t(s.name,X0,y+ts*0.8,800,ts,INK,'left',CW);y+=ts*0.8+18;
+  const days=s.kind==='grp'?[]:ord(s.days),Tk=s.kind==='grp'?[]:s.tasks.filter(t=>t.on&&!pauseInfo(s,t));
+  let sub=s.sub||'';
+  if(s.kind!=='grp'&&days.length===1){const n=Tk.filter(t=>(s.grid[K(days[0],t.id)]||[]).length).length;const m=new Set(Tk.flatMap(t=>s.grid[K(days[0],t.id)]||[])).size;sub=[sub,`${n} pekerjaan`,`${m} petugas`].filter(Boolean).join('  ·  ')}
+  if(s.kind==='grp')sub=`${members(s).length} penghuni`;
+  if(sub){P.t(sub,X0,y+24,600,22,MU,'left',CW);y+=24}
+  y+=s.kind!=='grp'&&days.length===1?56:36;
+
+  if(s.kind!=='grp'&&days.length>1){
+    const cols=2,gap=20,cw=(CW-gap)/cols,rowH=72,ch=84+Tk.length*rowH+12;
+    const cards=days.map((d,i)=>({d,i}));if(s.tail&&s.tail.text)cards.push({tail:true});
+    cards.forEach((c,idx)=>{const cx=X0+(idx%cols)*(cw+gap),cy=y+Math.floor(idx/cols)*(ch+gap);
+      if(c.tail){P.box(cx,cy,cw,ch,30,'#1d1d1f');
+        if(!dry){ctx.save();P.rr(cx,cy,cw,ch,30);ctx.clip();ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2;ctx.translate(cx+cw-90,cy+ch-40);ctx.rotate(-0.25);P.rr(-60,-90,140,180,16);ctx.stroke();ctx.rotate(0.15);P.rr(-20,-110,140,180,16);ctx.stroke();ctx.restore()}
+        P.t(s.tail.label||'',cx+28,cy+50,700,22,'#a3a6ad');
+        const z=P.size(s.tail.text,cw-56,46,26,800);P.t(s.tail.text,cx+28,cy+ch-40,800,z,'#fff','left',cw-56);
+        const kb=S.scheds.find(x=>x.kind==='day'&&x.days.length===1&&x.sub);if(kb)P.t(kb.sub,cx+28,cy+ch-40-z-8,600,18,'#c4c7cd','left',cw-56);
+        return}
+      const [bg,ac]=PAL[c.i%6];P.box(cx,cy,cw,ch,30,bg);
+      P.t(DF[c.d],cx+28,cy+52,800,32,INK);P.t(dl(c.d),cx+cw-28,cy+50,700,20,ac,'right');
+      Tk.forEach((t,j)=>{const ry=cy+84+j*rowH;if(j)P.line(cx+28,ry,cx+cw-28,ry,'rgba(0,0,0,.07)',1.5);
+        const ls=P.size(t.name,cw-56,18,14,500);P.t(t.name,cx+28,ry+25,500,ls,'rgba(23,23,26,.55)','left',cw-56);
+        const nn=names(s.grid[K(c.d,t.id)]).join(', ')||'—';const ns=P.size(nn,cw-56,27,18,700);P.t(nn,cx+28,ry+58,700,ns,INK,'left',cw-56)});
+    });
+    y+=Math.ceil(cards.length/cols)*(ch+gap)-gap;
+  }else if(s.kind!=='grp'){
+    const d=days[0],rows=Tk.map((t,i)=>({t,i,nn:names(s.grid[K(d,t.id)])})).filter(r=>!r.t.opt||r.nn.length);
+    ctx.font=FF(700,24);const nameW=Math.min(380,Math.max(160,...rows.map(r=>ctx.measureText(r.nn.join(', ')||'—').width+44))),textX=X0+84,textW=CW-84-nameW-40;
+    P.t('No',X0,y,600,18,MU);P.t('Pekerjaan',textX,y,600,17,MU);P.t('Petugas',X0+CW,y,600,17,MU,'right');y+=22;
+    let ry=y;
+    rows.forEach((r,k)=>{if(k)P.line(X0,ry,X0+CW,ry,'#eef0f3',2);
+      const nl=P.wrap(r.t.name,textW,700,25),dl2=r.t.desc?P.wrap(r.t.desc,textW,500,19):[];
+      const th=nl.length*32+(dl2.length?6+dl2.length*27:0),rh2=Math.max(96,th+44),top=ry+(rh2-th)/2;
+      P.box(X0,ry+(rh2-58)/2,58,58,18,'#1d1d1f');P.t(String(k+1),X0+29,ry+rh2/2+8,700,23,'#fff','center');
+      nl.forEach((l,i)=>P.t(l,textX,top+25+i*32,700,25,INK));
+      dl2.forEach((l,i)=>P.t(l,textX,top+nl.length*32+6+20+i*27,500,19,MU));
+      const txt=r.nn.join(', ')||'—';const [bg]=PAL[k%6];const ns=P.size(txt,nameW-40,24,16,700);ctx.font=FF(700,ns);const tw=Math.min(ctx.measureText(txt).width,nameW-40)+40;
+      P.box(X0+CW-tw,ry+(rh2-52)/2,tw,52,26,bg);P.t(txt,X0+CW-tw/2,ry+rh2/2+8,700,ns,INK,'center',nameW-40);
+      ry+=rh2});
+    y=ry;
+  }else{
+    const rp=s.parts.find(p=>p.id===s.rot.part);
+    for(const p of s.parts){
+      P.t(p.name,X0,y+28,800,28,INK);y+=50;
+      const n=p.groups.length,cols=n===3||n>4?3:2,gap=18,cw=(CW-gap*(cols-1))/cols,r=s.pres[p.id]||{};
+      const mx=Math.max(1,...p.groups.map(g=>(r[g.id]||[]).length)),ch=86+mx*40;
+      p.groups.forEach((g,i)=>{const cx=X0+(i%cols)*(cw+gap),cy=y+Math.floor(i/cols)*(ch+gap),[bg,ac]=PAL[i%6];
+        P.box(cx,cy,cw,ch,26,bg);P.t(g.name,cx+24,cy+44,800,24,INK,'left',cw-48);P.t((r[g.id]||[]).length+' orang',cx+24,cy+70,700,16,ac);
+        names(r[g.id]).forEach((nm,j)=>P.t(nm,cx+24,cy+108+j*40,700,24,INK,'left',cw-48))});
+      y+=Math.ceil(n/cols)*(ch+gap)-gap+40;
+    }
+    if(s.rot.tasks.length&&s.rot.blocks.length){
+      const n=s.rot.tasks.length,cols=Math.min(2,n),gap=18,cw=(CW-gap*(cols-1))/cols,rh=62,ch=80+s.rot.blocks.length*rh+8;
+      s.rot.tasks.forEach((t,i)=>{const cx=X0+(i%cols)*(cw+gap),cy=y+Math.floor(i/cols)*(ch+gap);
+        P.box(cx,cy,cw,ch,26,'#f4f6f9');const z=P.size(t.name,cw-48,24,17,800);P.t(t.name,cx+24,cy+46,800,z,INK,'left',cw-48);
+        s.rot.blocks.forEach((b,j)=>{const ry=cy+72+j*rh;P.t(b.label,cx+24,ry+38,600,19,MU,'left',cw*0.45);
+          let lab,bg,fg;if(b.fixed.length){lab=names(b.fixed).join(' & ');bg='#1d1d1f';fg='#fff'}else{const gid=s.rres[t.id]?.[b.id];const gi=rp?rp.groups.findIndex(g=>g.id===gid):-1;lab=gi>=0?rp.groups[gi].name:'—';bg=gi>=0?PAL[gi%6][0]:'#fff';fg=INK}
+          const ls=P.size(lab,cw*0.5-28,19,14,700);ctx.font=FF(700,ls);const lw=Math.min(ctx.measureText(lab).width,cw*0.5-28)+28;
+          P.box(cx+cw-24-lw,ry+12,lw,40,20,bg);P.t(lab,cx+cw-24-lw/2,ry+39,700,ls,fg,'center',cw*0.5-28)})});
+      y+=Math.ceil(n/cols)*(ch+gap)-gap;
+    }
+  }
+  y+=40;P.line(X0,y,X0+CW,y,'#eef0f3',2);y+=40;
+  P.t(`${S.org?S.org+'  ·  ':''}Mohon dikerjakan tepat waktu, terima kasih!`,X0+CW/2,y,600,17,MU,'center',CW);
+  return y+PAD+FR+OUT-10;
+}
+async function makePng(s){
+  try{await Promise.all([400,500,600,700,800].map(w=>document.fonts.load(FF(w,24))))}catch(e){}
+  const W=shareW(s),SC=2,m=document.createElement('canvas').getContext('2d');
+  const H=Math.ceil(paintShare(m,s,true));
+  const c=document.createElement('canvas');c.width=W*SC;c.height=H*SC;const ctx=c.getContext('2d');ctx.scale(SC,SC);
+  const P=painter(ctx,false);
+  ctx.fillStyle='#e6f0fb';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;[[-100,H*.25,W+100,H*.05],[-100,H*.85,W+100,H*.6],[W*.15,-50,W*.05,H+50],[W*.9,-50,W*.97,H+50]].forEach(([a,b,c2,d])=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c2,d);ctx.stroke()});
+  ctx.save();ctx.shadowColor='rgba(30,60,110,.25)';ctx.shadowBlur=50;ctx.shadowOffsetY=20;P.box(40,40,W-80,H-80,54,'#1d1d1f');ctx.restore();
+  P.box(54,54,W-108,H-108,42,'#ffffff');
+  paintShare(ctx,s,false);
+  return new Promise(r=>c.toBlob(b=>r({blob:b,w:c.width,h:c.height}),'image/png'));
+}
+let pngCache=null;
+async function exportPng(s){
+  sheet(`<h2>Menyiapkan gambar…</h2><p class="hint">Sebentar ya.</p>`);
+  try{
+    const R=await makePng(s),blob=R.blob,w=R.w;pngCache={blob,name:`${s.name} ${S.week}.png`.replace(/[^\p{L}\p{N} ._-]/gu,'')};
+    const url=URL.createObjectURL(blob);
+    const dl=IN_ART?await window.claude.use('downloads'):null;
+    let canShare=false;try{canShare=!IN_ART&&!!navigator.canShare&&navigator.canShare({files:[new File([blob],pngCache.name,{type:'image/png'})]})}catch(e){}
+    const saveBtn=IN_ART?(dl?'<button class="pbtn" data-act="savepng">Simpan PNG</button>':''):`<a class="pbtn" style="display:inline-flex;align-items:center;text-decoration:none" href="${url}" download="${h(pngCache.name)}">Unduh PNG</a>`;
+    sheet(`<h2>Gambar siap</h2><p class="hint">PNG ${w}px lebar, ${Math.round(blob.size/1024)} KB.${IN_ART&&!dl?' Tekan lama atau klik kanan gambar untuk menyimpan.':''}</p><img class="prev" src="${url}" alt="Pratinjau jadwal ${h(s.name)}"><div class="bar">${saveBtn}${canCopyImg()?`<button class="gbtn" data-act="copypng">${ico('copy',16)} Salin gambar</button>`:''}${canShare?`<button class="gbtn" data-act="sharepng">${ico('share',16)} Bagikan</button>`:''}<button class="gbtn" data-act="sheetx">Tutup</button></div>`);
+  }catch(e){sheet(`<h2>Gagal membuat gambar</h2><p class="hint">Coba lagi sebentar.</p><div class="bar"><button class="gbtn" data-act="sheetx">Tutup</button></div>`)}
+}
+const canCopyImg=()=>!!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write&&window.isSecureContext);
+async function copyPng(btn){if(!pngCache)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':pngCache.blob})]);st('Gambar disalin, tinggal tempel (Ctrl+V) di WhatsApp');if(btn)btn.textContent='Tersalin ✓'}catch(e){st('Browser ini tidak mengizinkan menyalin gambar. Pakai Unduh atau Bagikan.')}}
+async function sharePng(){if(!pngCache)return;try{await navigator.share({files:[new File([pngCache.blob],pngCache.name,{type:'image/png'})]})}catch(e){}}
+async function savePng(){
+  if(!pngCache)return;
+  try{const dl=await window.claude.use('downloads');if(!dl)throw{code:'unavailable'};await dl.save({filename:pngCache.name,data:pngCache.blob});st('Gambar tersimpan');closeSheet()}
+  catch(e){st(e&&e.code==='declined'?'Penyimpanan dibatalkan':'Tidak bisa menyimpan di sini. Tekan lama gambar untuk menyimpan.')}
+}
+
+/* ---------- kejadian ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(!b){if(e.target.id==='sheet')closeSheet();return}
+  const a=b.dataset.act,s=sch(),D=b.dataset;
+  const task=()=>s.tasks.find(t=>t.id===D.id);
+  const part=()=>s.parts.find(p=>p.id===D.p);
+  const confirm2=(txt)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=txt||'Yakin? Ketuk lagi';return false}return true};
+  switch(a){
+    case'tab':cur=D.id;subOpen=false;curPanel=null;curTask=null;closeSheet();break;
+    case'taskedit':curTask=D.id;curPanel=null;subOpen=false;showTaskEditor();return;
+    case'tsetheavy':{const t=task();t.heavy=D.v==='1';save();break}
+    case'tsetfreq':{const t=task();t.freq=+D.v;save();break}
+    case'panel':curPanel=D.k;subOpen=false;showPanel();return;
+    case'addsched':sheet(`<h2>Jadwal baru</h2><p class="hint">Pilih jenisnya.</p><div class="bar" style="flex-direction:column;align-items:stretch"><button class="gbtn" data-act="newday">Tugas per hari (seperti piket sore / kerja bakti)</button><button class="gbtn" data-act="newgrp">Pembagian kelompok + rotasi (seperti rumah tangga mes)</button><button class="gbtn" data-act="sheetx">Batal</button></div>`);return;
+    case'newday':{const n=dayS('Jadwal baru',[6],[T('Pekerjaan 1',1,1)],{});n.members=S.people.filter(p=>p.active).map(p=>p.id);S.scheds.push(n);cur=n.id;closeSheet();save();break}
+    case'newgrp':{const n=grpS('Pembagian baru');n.members=S.people.filter(p=>p.active).map(p=>p.id);n.parts=[{id:uid(),name:'Kelompok',groups:[{id:uid(),name:'Kelompok 1',size:3},{id:uid(),name:'Kelompok 2',size:3}],ex:[]}];S.scheds.push(n);cur=n.id;closeSheet();save();break}
+    case'gen':s.kind==='grp'?genGrp(s):gen(s);save();break;
+    case'export':exportPng(VIEWOBJ||s);return;
+    case'savepng':savePng();return;
+    case'sharepng':sharePng();return;
+    case'copypng':copyPng(b);return;
+    case'savenow':saveNow(false);return;
+    case'theavy':{const t=task();t.heavy=!t.heavy;save();break}
+    case'today':VIEW=TODAY;break;
+    case'restoreview':if(PASTE){if(s.kind==='grp'){s.pres=clone(PASTE.pres||{});s.rres=clone(PASTE.rres||{})}else s.grid=clone(PASTE.grid||{});s.warn=[];VIEW=TODAY;save();st('Riwayat dipakai lagi. Tekan Simpan untuk menyimpan.')}break;
+    case'forcesave':closeSheet();saveNow(true);return;
+    case'reloadremote':closeSheet();loadRemote(true);return;
+    case'saveconf':{const u=document.getElementById('cfurl').value.trim();if(!/^https:\/\/script\.google\.com\//.test(u)){st('URL harus dari script.google.com');return}if(u!==CONF.url){logoutLocal();LOGINSTATE=null}CONF={url:u};LS.set('pj-conf',CONF);break}
+    case'unconf':logoutLocal();CONF={url:''};LS.set('pj-conf',CONF);LOGINSTATE=null;st('Memakai data di perangkat ini');break;
+    case'login':doLogin();return;
+    case'recheck':LOGINSTATE=null;break;
+    case'logout':api('logout').catch(()=>{});logoutLocal();LOGINSTATE=null;break;
+    case'copylink':copyText(location.origin+location.pathname+'?api='+encodeURIComponent(CONF.url),'Link');return;
+    case'adduser':userSheet('','anggota');return;
+    case'resetuser':userSheet(D.u,D.r);return;
+    case'douser':{const u=document.getElementById('nu').value.trim(),p=document.getElementById('np').value,r=document.querySelector('#sh input[name=nr]:checked')?.value,m=document.getElementById('nmsg');m.textContent='Menyimpan…';api('adduser',{user:u,pass:p,role:r}).then(j=>{if(!j.ok){m.textContent=j.error;return}closeSheet();st('Akun '+u+' disimpan');loadUsers()});return}
+    case'deluser':if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin?';return}api('deluser',{user:D.u}).then(j=>{st(j.ok?'Akun dihapus':j.error);loadUsers()});return;
+    case'chpass':sheet(`<h2>Ganti password</h2><label class="fld"><span>Password lama</span><input id="op" type="password" autocomplete="current-password"></label><label class="fld"><span>Password baru</span><input id="np2" type="password" autocomplete="new-password"></label><p class="hint" id="cmsg"></p><div class="bar"><button class="pbtn" data-act="dochpass">Simpan</button><button class="gbtn" data-act="sheetx">Batal</button></div>`);return;
+    case'dochpass':{const m=document.getElementById('cmsg');m.textContent='Menyimpan…';api('changepass',{old:document.getElementById('op').value,pass:document.getElementById('np2').value}).then(j=>{if(!j.ok){m.textContent=j.error;return}closeSheet();st('Password diganti')});return}
+    case'settheme':LS.set('pj-theme',D.k);applyTheme();break;
+    case'cycletheme':{const i=THEMES.findIndex(t=>t[0]===LS.get('pj-theme','auto'));LS.set('pj-theme',THEMES[(i+1)%3][0]);applyTheme();break}
+    case'copy':{const v=VIEWOBJ||s;copyText(v.kind==='grp'?textGrp(v,v.pres,v.rres,S.week):textDay(v,v.grid,S.week),'Jadwal');return}
+    case'savehist':{if(snapshot(s)){save();st('Riwayat tercatat tanggal '+fmtW(TODAY))}else st(hasRes(s)?'Tidak ada perubahan sejak riwayat terakhir':'Jadwal masih kosong');break}
+    case'addhist':histEditor(s,histText(s,{},prevWeek()),prevWeek());return;
+    case'edithist':{const x=s.hist.find(y=>y.id===D.id);if(x)histEditor(s,histText(s,x,x.at),x.at,x.id);return}
+    case'copyhistall':copyText(histSorted(s).map(x=>histText(s,x,x.at)).join('\n'),'Riwayat');return;
+    case'histtpl':{const t=document.getElementById('htxt');t.value=histText(s,{},prevWeek());return}
+    case'histcur':{const t=document.getElementById('htxt');t.value=histText(s,{grid:s.grid,pres:s.pres,rres:s.rres},TODAY);return}
+    case'histcopy':{const v=document.getElementById('htxt').value;navigator.clipboard.writeText(v).then(()=>st('Teks disalin'),()=>{document.getElementById('htxt').select();st('Tekan Ctrl+C untuk menyalin')});return}
+    case'histcheck':histPreview(parseHist(s,document.getElementById('htxt').value,prevWeek()));return;
+    case'histsave':{const r=parseHist(s,document.getElementById('htxt').value,prevWeek());if(!r.entries.length){histPreview(r);return}
+      if(HISTEDIT)s.hist=s.hist.filter(y=>y.id!==HISTEDIT);
+      for(const e of r.entries){s.hist=s.hist.filter(y=>y.at!==e.at);s.hist.push(s.kind==='grp'?{id:uid(),at:e.at,week:e.week,pres:e.pres,rres:e.rres}:{id:uid(),at:e.at,week:e.week,grid:e.grid})}
+      s.hist=histSorted(s).slice(0,60);HISTEDIT=null;closeSheet();save();
+      st(r.entries.length+' riwayat masuk'+(r.warn.length?' · '+r.warn.length+' baris dilewati':'')+'. Tekan Simpan untuk menyimpan ke spreadsheet.');break}
+    case'viewhist':{const x=s.hist.find(y=>y.id===D.id);if(!x)return;const t=s.kind==='grp'?textGrp(s,x.pres||{},x.rres||{},x.week):textDay(s,x.grid||{},x.week);
+      sheet(`<h2>Riwayat ${h(fmtW(x.at))}</h2><textarea readonly>${h(t)}</textarea><div class="bar"><button class="gbtn" data-act="edithist" data-id="${x.id}">Ubah</button><button class="gbtn" data-act="restorehist" data-id="${x.id}">Pakai lagi minggu ini</button><button class="gbtn" data-act="sheetx">Tutup</button></div>`);return}
+    case'restorehist':{const x=s.hist.find(y=>y.id===D.id);if(x){if(s.kind==='grp'){s.pres=clone(x.pres||{});s.rres=clone(x.rres||{})}else s.grid=clone(x.grid||{});s.warn=[];save()}closeSheet();break}
+    case'delhist':s.hist=s.hist.filter(y=>y.id!==D.id);save();break;
+    case'unlockall':if(s.kind==='grp')s.plock={};else s.locks={};save();break;
+    case'lock':if(s.locks[D.k])delete s.locks[D.k];else s.locks[D.k]=true;save();break;
+    case'glock':if(s.plock[D.k])delete s.plock[D.k];else s.plock[D.k]=true;save();break;
+    case'cell':{const k=D.k,[d,tid]=k.slice(1).split('_'),t=s.tasks.find(x=>x.id===tid),cell=s.grid[k]||[];
+      pickSheet(`${t.name} · ${DF[+d]}`,'Pilih orangnya. Kotak ini akan dikunci supaya tidak berubah saat diacak lagi.',members(s).map(p=>({id:p.id,label:p.name,on:cell.includes(p.id)})),ids=>{s.grid[k]=ids;s.locks[k]=true});return}
+    case'gcell':{const p=part(),g=p.groups.find(x=>x.id===D.k),cell=(s.pres[p.id]||{})[g.id]||[];
+      pickSheet(g.name,'Pilih orangnya. Grup ini akan dikunci supaya tidak berubah saat diacak lagi.',members(s).filter(m=>!p.ex.includes(m.id)).map(m=>({id:m.id,label:m.name,on:cell.includes(m.id)})),ids=>{s.pres[p.id]=s.pres[p.id]||{};for(const gid in s.pres[p.id])if(gid!==g.id)s.pres[p.id][gid]=s.pres[p.id][gid].filter(x=>!ids.includes(x));s.pres[p.id][g.id]=ids;s.plock[g.id]=true});return}
+    case'pill':{const p=D.p,d=+D.d,o=s.off[p]||[];s.off[p]=o.includes(d)?o.filter(x=>x!==d):[...o,d];save();break}
+    case'pall':{const p=D.p,days=ord(s.days),o=s.off[p]||[];s.off[p]=days.every(d=>o.includes(d))?[]:days.slice();save();break}
+    case'ex':{const t=task();pickSheet(`Siapa boleh: ${t.name}`,'Hilangkan centang untuk orang yang tidak boleh dapat pekerjaan ini.',members(s).map(p=>({id:p.id,label:p.name,on:!t.ex.includes(p.id)})),ids=>{t.ex=members(s).filter(p=>!ids.includes(p.id)).map(p=>p.id)});return}
+    case'mv':{const i=s.tasks.findIndex(t=>t.id===D.id),j=i+(+D.d);if(j<0||j>=s.tasks.length)return;[s.tasks[i],s.tasks[j]]=[s.tasks[j],s.tasks[i]];save();break}
+    case'addtask':s.tasks.push(T('Pekerjaan baru',1,1));save();break;
+    case'deltask':{if(!confirm2('Yakin?'))return;const t=task();if(curTask===t.id){curTask=null;subOpen=false;closeSheet()}s.tasks=s.tasks.filter(x=>x!==t);for(const k in s.grid)if(k.endsWith('_'+t.id)){delete s.grid[k];delete s.locks[k]}save();break}
+    case'sday':{const d=+D.d;s.days=s.days.includes(d)?s.days.filter(x=>x!==d):[...s.days,d];save();break}
+    case'members':pickSheet(`Peserta: ${s.name}`,'Centang orang yang ikut jadwal ini.',S.people.map(p=>({id:p.id,label:p.name+(p.active?'':' (tidak aktif)'),on:s.members.includes(p.id)})),ids=>{s.members=ids});return;
+    case'delsched':if(!confirm2('Yakin? Ketuk lagi untuk menghapus'))return;S.scheds=S.scheds.filter(x=>x!==s);cur=S.scheds[0]?.id||'people';curPanel=null;subOpen=false;closeSheet();save();break;
+    case'pex':{const p=part();pickSheet(`Tidak ikut: ${p.name}`,'Centang orang yang tidak dimasukkan ke pembagian ini.',members(s).map(m=>({id:m.id,label:m.name,on:p.ex.includes(m.id)})),ids=>{p.ex=ids});return}
+    case'addpart':s.parts.push({id:uid(),name:'Pembagian baru',groups:[{id:uid(),name:'Grup 1',size:2}],ex:[]});save();break;
+    case'delpart':{if(!confirm2('Yakin?'))return;s.parts=s.parts.filter(p=>p.id!==D.p);delete s.pres[D.p];if(s.rot.part===D.p)s.rot.part='';save();break}
+    case'addgrp':{const p=part();p.groups.push({id:uid(),name:'Grup '+(p.groups.length+1),size:2});save();break}
+    case'delgrp':{const p=part();p.groups=p.groups.filter(g=>g.id!==D.g);if(s.pres[p.id])delete s.pres[p.id][D.g];save();break}
+    case'bfix':{const bl=s.rot.blocks.find(x=>x.id===D.b);pickSheet(`Petugas tetap: ${bl.label}`,'Kalau diisi, blok ini selalu dipegang orang-orang ini dan tidak ikut digilir.',members(s).map(m=>({id:m.id,label:m.name,on:bl.fixed.includes(m.id)})),ids=>{bl.fixed=ids});return}
+    case'addblk':s.rot.blocks.push({id:uid(),label:'Hari',fixed:[]});save();break;
+    case'delblk':s.rot.blocks=s.rot.blocks.filter(x=>x.id!==D.b);save();break;
+    case'addrt':s.rot.tasks.push({id:uid(),name:'Tugas baru'});save();break;
+    case'delrt':{if(!confirm2('Yakin?'))return;s.rot.tasks=s.rot.tasks.filter(x=>x.id!==D.t);delete s.rres[D.t];save();break}
+    case'pm':{const x=S.scheds.find(y=>y.id===D.s);x.members=x.members.includes(D.p)?x.members.filter(i=>i!==D.p):[...x.members,D.p];save();break}
+    case'pg2':{const p=S.people.find(x=>x.id===D.p);p.g=p.g==='L'?'P':p.g==='P'?'':'L';save();break}
+    case'pact':{const p=S.people.find(x=>x.id===D.p);p.active=!p.active;save();break}
+    case'delp':if(!confirm2('Yakin?'))return;S.people=S.people.filter(x=>x.id!==D.p);S.scheds.forEach(x=>x.members=x.members.filter(i=>i!==D.p));save();break;
+    case'addp':{const v=document.getElementById('newp').value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean);if(!v.length)return;v.forEach(n=>S.people.push({id:uid(),name:n,active:true}));save();st(v.length+' orang ditambahkan. Ketuk nama jadwal di barisnya untuk memasukkan ke jadwal.');break}
+    case'export-json':copyText(JSON.stringify(S),'Cadangan');return;
+    case'import':sheet(`<h2>Pulihkan dari cadangan</h2><textarea id="imp" placeholder="Tempel teks cadangan di sini"></textarea><div class="bar"><button class="pbtn" data-act="doimport">Pulihkan</button><button class="gbtn" data-act="sheetx">Batal</button></div>`);return;
+    case'doimport':try{const x=JSON.parse(document.getElementById('imp').value);if(x.v!==2)throw 0;S=norm(x);cur=S.scheds[0]?.id||'people';save();closeSheet()}catch(err){st('Teks cadangan tidak valid');return}break;
+    case'sheetok':if(sheetSave)sheetSave();closeSheet();save();break;
+    case'sheetx':closeSheet();return;
+  }
+  render();
+});
+document.addEventListener('change',e=>{
+  const el=e.target,f=el.dataset.f;if(!f)return;
+  const s=sch(),D=el.dataset,v=el.value.trim();
+  const t=s&&s.tasks?s.tasks.find(x=>x.id===D.id):null;
+  const part=s&&s.parts?s.parts.find(p=>p.id===D.p):null;
+  const grp=part?part.groups.find(g=>g.id===D.g):null;
+  switch(f){
+    case'view':VIEW=el.value||TODAY;curPanel=null;subOpen=false;closeSheet();render();return;
+    case'ton':t.on=el.checked;break;
+    case'topt':t.opt=el.checked;break;
+    case'tfreq':t.freq=+el.value||1;break;
+    case'tgrp':t.grp=v;break;
+    case'tname':t.name=v||t.name;break;
+    case'tdesc':t.desc=v;break;
+    case'tmin':t.min=Math.max(1,+el.value||1);if(t.max<t.min)t.max=t.min;break;
+    case'tmax':t.max=Math.max(1,+el.value||1);if(t.min>t.max)t.min=t.max;break;
+    case'sname':s.name=v||s.name;break;
+    case'ssub':s.sub=v;break;
+    case'tailL':case'tailT':{const L=f==='tailL'?v:(s.tail?.label||''),X=f==='tailT'?v:(s.tail?.text||'');s.tail=L||X?{label:L,text:X}:null;break}
+    case'maxday':s.opts.maxPerDay=Math.max(1,+el.value||1);break;
+    case'maxweek':s.opts.maxPerWeek=Math.max(0,+el.value||0);break;
+    case'fillall':s.opts.fillAll=el.checked;break;
+    case'norep':s.opts.norep=el.checked;break;
+    case'org':S.org=v;break;
+    case'pname':{const p=S.people.find(x=>x.id===D.id);p.name=v||p.name;break}
+    case'pname2':part.name=v||part.name;break;
+    case'gname':grp.name=v||grp.name;break;
+    case'gsize':grp.size=Math.max(1,+el.value||1);break;
+    case'rpart':s.rot.part=el.value;s.rres={};break;
+    case'blabel':{const bl=s.rot.blocks.find(x=>x.id===D.b);bl.label=v||bl.label;break}
+    case'rtname':{const rt=s.rot.tasks.find(x=>x.id===D.t);rt.name=v||rt.name;break}
+    case'rsel':s.rres[D.t]=s.rres[D.t]||{};s.rres[D.t][D.b]=el.value;break;
+  }
+  save();render();
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.set')){d.open?openSet.add(d.dataset.k):openSet.delete(d.dataset.k)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('.login')){e.preventDefault();doLogin();return}if(e.key==='Escape')closeSheet();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveNow(false)}});
+window.addEventListener('beforeunload',e=>{if(META.dirty&&remoteOn()){e.preventDefault();e.returnValue=''}});
+
+render();
+st(META.dirty?'Ada perubahan yang belum disimpan':remoteOn()?'':'Data tersimpan di perangkat ini');
+loadRemote(false);
+
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const d=await window.claude.use('db');if(!d)return;
+    db=d;
+    const tm=setTimeout(()=>st('Server lambat, sementara memakai data di browser ini'),10000);
+    const snap=await db.doc('app/state').get();clearTimeout(tm);
+    if(snap.exists&&snap.data().v===2&&!META.dirty){S=norm(clone(snap.data()));if(!S.scheds.some(x=>x.id===cur)&&!['people','settings'].includes(cur))cur=S.scheds[0]?.id||'people';LS.set('penjadwal',S);render()}
+    st(META.dirty?'Ada perubahan yang belum disimpan':'Tersambung');
+  }catch(e){st('Mode lokal: data tersimpan di browser ini')}
+})();
+}
+</script>
+</body>
+</html>
